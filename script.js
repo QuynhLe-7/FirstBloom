@@ -145,7 +145,7 @@ function addField(id, title, kind, parent) {
   } else {
     input = node("input");
     const isNumeric = ["money", "percent", "days", "weight"].includes(kind);
-    input.type = isNumeric ? "number" : kind;
+    input.type = isNumeric ? "number" : kind === "date" ? "text" : kind;
     if (kind === "text") input.maxLength = 100;
     if (isNumeric) {
       input.min = kind === "days" ? "1" : "0";
@@ -156,6 +156,16 @@ function addField(id, title, kind, parent) {
   }
   input.id = id;
   wrapper.append(label, input);
+  if (kind === "date") {
+    input.placeholder = "YYYY-MM-DD";
+    input.maxLength = 10;
+    input.spellcheck = false;
+    const hint = node("p", "Use YYYY-MM-DD.", "muted help");
+    hint.id = id + "-help";
+    hint.setAttribute("aria-live", "polite");
+    input.setAttribute("aria-describedby", hint.id);
+    wrapper.append(hint);
+  }
   parent.append(wrapper);
   return input;
 }
@@ -435,6 +445,18 @@ function progress() {
   return text;
 }
 
+function validateOpeningDate(value) {
+  const date = new Date(value + "T00:00:00Z");
+  const valid = /^\d{4}-\d{2}-\d{2}$/.test(value) && !value.startsWith("0000") &&
+    Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  const invalid = value !== "" && !valid;
+  $("opening").setAttribute("aria-invalid", String(invalid));
+  const hint = $("opening-help");
+  const message = invalid ? "Enter a valid date in YYYY-MM-DD format." : "Use YYYY-MM-DD.";
+  if (hint.textContent !== message) hint.textContent = message;
+  return valid ? value : "";
+}
+
 function summary(fields, finances, breakData, campaign, launch) {
   const target = $("plan-summary");
   const profile = [
@@ -461,6 +483,7 @@ function summary(fields, finances, breakData, campaign, launch) {
 
 function render(resetDraft = false) {
   const fields = values();
+  fields.opening = validateOpeningDate(fields.opening);
   const title = fields.name.trim();
   $("context").textContent = title ? "Planning the launch of " + title + "." :
     "Estimate your startup costs and plan how you’ll reach your first customers.";
