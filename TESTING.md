@@ -1,0 +1,34 @@
+# FirstBloom testing
+
+## Technical tests performed
+
+Verified with automated Google Chrome browser checks against a local HTTP server serving the site under `/FirstBloom/`. Also inspected the desktop homepage screenshot and the narrow layout in the in-app browser. The test figures below are illustrative.
+
+| Area | Test and observed result |
+| --- | --- |
+| Navigation and controls | All internal links had valid destinations. The six module links reached their sections and updated the current navigation item. Exercised example load and clearing, all three expense views, custom and suggested allocations, save, reset, CSV, and print. |
+| Startup estimate | The sample gave $36,000 one-time expenses and $8,500 monthly expenses. At three reserve months and 10% contingency, it gave $25,500 reserve, $3,600 contingency, and $65,100 required capital. Selecting 12 months changed the reserve to $102,000. |
+| Available budget | The sample's $65,000 budget showed a $100 shortfall and 100.2% used. Raising the budget to $80,000 showed $14,900 remaining. A $0 budget withheld the percentage and explained why. |
+| Input validation | Blank costs withheld incomplete totals. Negative and fractional-cent expenses were marked invalid. Contingency above 100% and operating days outside 1–31 were rejected. An all-zero expense plan displayed zero totals and an empty chart state. |
+| Break-even | With $12.50 revenue, $4.25 variable cost, $7,000 fixed expenses, and 26 operating days, results were $8.25 contribution, 849 customers per month, 33 per day, and $10,612.50 break-even revenue. Checked the chart, the zero-fixed-cost case, and the message for zero and negative margins. |
+| Marketing | Exercised all four business types, tourist audience, Spokane location, and small-budget guidance. Suggested allocations summed to 100%. All-zero weights produced a validation message. Weights of 1, 1, 1, 0 became 34%, 33%, 33%, 0% and split a $0.03 budget into $0.01, $0.01, $0.01, $0.00. A $0 budget allocated $0.00. |
+| Persistence | Checked a roadmap task and saved a customized plan. Reload restored the business name, checked task, and applied allocation. One of 16 tasks displayed 6%. |
+| Reset and examples | Cancelling a reset preserved the current plan. Clearing the example emptied inputs and checklist progress. Confirming reset cleared saved progress after reload. Replacing a plan with an example required confirmation. |
+| CSV | Clicked the download button and checked the filename, the exported numeric budget balance, and neutralization of a formula-like business name. |
+| Print | Confirmed the print button invokes the browser print function. Under print media, the summary remained visible and the rest of the planner and its action buttons were hidden. Chrome generated a readable PDF file through the browser print engine. |
+| Responsive layout | No horizontal page overflow at widths of 320, 390, 768, 900, and 1,440 CSS pixels. The hero image loaded and the narrow layout stacked content. |
+| Console | The final browser run completed with zero page exceptions or console errors. |
+
+## Future real-user testing
+
+- [ ] Recruit prospective first-time entrepreneurs and explain the test session and how you will use their feedback.
+- [ ] Give each participant a fictional shop scenario or ask them to use non-sensitive assumptions.
+- [ ] Ask them to enter expenses, explain their funding surplus or shortfall, and identify the expense driving it.
+- [ ] Ask them to find their daily break-even target and explain what happens when revenue equals variable cost.
+- [ ] Ask them to choose a target audience, adapt a recommendation, and reallocate a small marketing budget.
+- [ ] Ask them to check off a roadmap task, reload the page, and export their financial summary.
+- [ ] Record task completion, misunderstandings, and points where participants ask for help. Keep notes anonymous.
+- [ ] Revise the planner based on observed problems and repeat affected tasks.
+- [ ] Complete the homepage reflection using the actual observations, changes, and follow-up results.
+
+The technical checks above used synthetic scenarios. Real-user testing is pending.

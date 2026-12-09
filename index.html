@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F8F7F2">
+  <meta name="description" content="Plan startup costs, break-even sales, and your first customer campaign with FirstBloom.">
+  <title>FirstBloom — Small Business Launch Planner</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23344d3b'/%3E%3Cpath d='M16 8v16M8 16h16m-14-6 12 12m0-12L10 22' stroke='%23fffefa' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#problem">Skip to content</a>
+  <header class="masthead">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="FirstBloom home"><span class="mark" aria-hidden="true">✳</span>FirstBloom</a>
+      <nav aria-label="Assignment sections">
+        <a href="#problem">The Problem</a>
+        <a href="#solution">The Solution</a>
+        <a href="#evaluation">Did It Work?</a>
+      </nav>
+      <a class="button header-cta" href="#profile">Open planner <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main>
+    <section id="problem" class="shell problem" aria-labelledby="problem-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="kicker"><span></span> THE PROBLEM</p>
+          <h1 id="problem-title">From Your First Idea to Your <em>First Customer.</em></h1>
+          <p class="lede">A launch planner for first-time entrepreneurs opening a coffee shop, a flower shop, or a little of both.</p>
+          <div class="actions">
+            <a class="button" href="#profile">Start planning <span aria-hidden="true">→</span></a>
+            <button class="secondary" id="example" type="button">Load example data</button>
+          </div>
+        </div>
+        <div class="hero-image">
+          <img src="./coffee-and-flowers.jpg" alt="A latte, an open notebook, and a bouquet of flowers on a sunlit worktable">
+        </div>
+      </div>
+      <!-- Replace only the placeholder paragraphs with your own writing. -->
+      <div class="reflection">
+        <article><h2>The problem</h2><p>[Student will write this independently.]</p></article>
+        <article><h2>How I found it</h2><p>[Student will write this independently.]</p></article>
+        <article><h2>What “fixed” looks like</h2><p>[Student will write this independently.]</p></article>
+      </div>
+    </section>
+
+    <section id="solution" class="solution" aria-labelledby="solution-title">
+      <div class="shell">
+        <div class="section-intro">
+          <p class="kicker"><span></span> THE SOLUTION</p>
+          <h2 id="solution-title">Build your business plan</h2>
+          <p class="lede" id="context">Estimate your startup costs and plan how you’ll reach your first customers.</p>
+        </div>
+        <noscript><p class="notice">Enable JavaScript to use the planner.</p></noscript>
+        <div class="workspace">
+          <aside class="rail">
+            <nav aria-label="Planner modules">
+              <a href="#profile"><span aria-hidden="true">01</span> Business Profile</a>
+              <a href="#budget"><span aria-hidden="true">02</span> Startup Budget</a>
+              <a href="#break-even"><span aria-hidden="true">03</span> Break-Even</a>
+              <a href="#marketing"><span aria-hidden="true">04</span> First Customers</a>
+              <a href="#roadmap"><span aria-hidden="true">05</span> Launch Roadmap</a>
+              <a href="#summary"><span aria-hidden="true">06</span> Plan Summary</a>
+            </nav>
+            <p id="storage" role="status">Progress is saved in this browser.</p>
+          </aside>
+          <div class="modules" id="planner">
+            <p id="example-banner" class="notice" hidden>Example loaded. All sample figures are editable illustrative assumptions. <button id="clear-example" type="button" class="text-button">Clear example</button></p>
+            <section class="card" id="profile" aria-labelledby="profile-title">
+              <h3 id="profile-title">Business Profile</h3>
+              <p class="muted">Start with the basics. Your choices shape the marketing plan.</p>
+              <div class="fields" id="profile-fields"></div>
+            </section>
+            <section class="card" id="budget" aria-labelledby="budget-title">
+              <h3 id="budget-title">Startup Budget Planner</h3>
+              <p class="muted">Enter each cost in USD. Use 0 for expenses that don’t apply. Any loaded sample figures are illustrative assumptions.</p>
+              <div class="split">
+                <fieldset><legend>One-time startup costs</legend><div id="startup-fields"></div></fieldset>
+                <fieldset><legend>Monthly operating expenses</legend><div id="monthly-fields"></div></fieldset>
+              </div>
+              <div class="fields" id="reserve-fields"></div>
+              <p class="muted help">Operating reserve is cash set aside to cover the first months of expenses. Three months is an illustrative starting assumption. Contingency covers unexpected one-time costs.</p>
+              <div id="budget-results"></div>
+              <div class="chart-box">
+                <h4>Where your startup capital goes</h4>
+                <div class="segmented" role="group" aria-label="Expense breakdown view">
+                  <button type="button" data-chart="capital" aria-pressed="true">Total capital</button>
+                  <button type="button" data-chart="startup" aria-pressed="false">One-time</button>
+                  <button type="button" data-chart="monthly" aria-pressed="false">Monthly</button>
+                </div>
+                <div id="expense-chart"></div>
+              </div>
+            </section>
+            <section class="card" id="break-even" aria-labelledby="break-title">
+              <h3 id="break-title">Break-Even Calculator</h3>
+              <p class="muted">Estimate how many customers you’ll need to cover your monthly costs.</p>
+              <div class="fields" id="break-fields"></div>
+              <p class="muted help">Contribution margin is what’s left from each sale after its variable cost. Enter fixed expenses separately and exclude costs already counted per customer, such as ingredients or packaging.</p>
+              <div id="break-results"></div>
+              <div class="chart-box" id="break-chart"></div>
+            </section>
+            <section class="card" id="marketing" aria-labelledby="marketing-title">
+              <h3 id="marketing-title">First Customer Marketing Planner</h3>
+              <p class="muted">These ideas and allocations follow predefined planning rules. They are suggestions based on your inputs, with no live AI or verified market forecasts.</p>
+              <div class="fields" id="marketing-fields"></div>
+              <p id="marketing-context" class="notice"></p>
+              <ol id="recommendations" class="recommendations"></ol>
+              <h4>Allocate your marketing budget</h4>
+              <p class="muted help">Give higher weights to your priorities. Applying the weights rounds the shares to whole percentages that add up to 100%.</p>
+              <div class="chart-box" id="allocation"></div>
+              <div class="actions">
+                <button type="button" id="apply-allocation">Apply custom allocation</button>
+                <button type="button" id="use-suggested" class="secondary">Use suggested allocation</button>
+              </div>
+              <p class="help" id="allocation-status" role="status"></p>
+            </section>
+            <section class="card" id="roadmap" aria-labelledby="roadmap-title">
+              <h3 id="roadmap-title">30-Day Launch Roadmap</h3>
+              <p class="muted">Check off tasks as you work toward opening day.</p>
+              <label class="progress-label" for="launch-progress" id="progress-label">0% complete</label>
+              <progress id="launch-progress" max="100" value="0">0%</progress>
+              <div id="weeks" class="weeks"></div>
+            </section>
+            <section class="card" id="summary" aria-labelledby="summary-title">
+              <h3 id="summary-title">Business Plan Summary</h3>
+              <div id="plan-summary"></div>
+              <div class="actions print-hide">
+                <button type="button" id="print">Print or Save as PDF</button>
+                <button type="button" class="secondary" id="csv">Download financial CSV</button>
+                <button type="button" class="secondary" id="save">Save project</button>
+                <button type="button" class="danger" id="reset">Reset project</button>
+              </div>
+              <p id="action-status" role="status" class="help print-hide"></p>
+            </section>
+          </div>
+        </div>
+        <p class="disclaimer">FirstBloom is an educational planning tool. Financial estimates depend on your inputs and assumptions. Marketing suggestions do not guarantee customer acquisition or business success. Enter planning details only and keep sensitive information out of the tool.</p>
+      </div>
+    </section>
+
+    <section id="evaluation" class="shell evaluation" aria-labelledby="evaluation-title">
+      <p class="kicker"><span></span> PROJECT REFLECTION</p>
+      <h2 id="evaluation-title">Did It Work?</h2>
+      <!-- Replace only after you complete real-user testing. -->
+      <div class="reflection">
+        <article><h3>How it was used, and by whom</h3><p>[Student will complete after real testing.]</p></article>
+        <article><h3>Did it fix the problem? How do you know</h3><p>[Student will complete after real testing.]</p></article>
+        <article><h3>What you changed after testing</h3><p>[Student will complete after real testing.]</p></article>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="shell footer-inner">
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true">✳</span>FirstBloom</a>
+      <div><strong>Created by [YOUR FULL NAME]</strong><br>BMIS 235 — Management Information Systems</div>
+      <div>Gonzaga University<br>Final Project — Fall 2026</div>
+    </div>
+  </footer>
+</body>
+</html>
