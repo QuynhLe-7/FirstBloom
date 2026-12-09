@@ -19,6 +19,21 @@ Verified with automated Google Chrome browser checks against a local HTTP server
 | Responsive layout | No horizontal page overflow at widths of 320, 390, 768, 900, and 1,440 CSS pixels. The hero image loaded and the narrow layout stacked content. |
 | Console | The final browser run completed with zero page exceptions or console errors. |
 
+## Phase 2 regression results
+
+Ran automated checks in Chrome using synthetic plans on the project subdirectory.
+
+| Area | Observed result |
+| --- | --- |
+| Guided and custom modes | Next and Back changed the visible step. Returning to the first step retained the draft name. Custom Mode showed all steps. A pop-up and larger-store example produced distinct editable costs. |
+| Launch budget | Entering $500 in the budget synchronized marketing and changed required capital from $65,100 to $64,000, including the contingency adjustment. Editing the marketing amount updated the original startup line. |
+| Fixed-cost transfer | Copied $2,380 of rent and insurance to break-even. Inventory replenishment was excluded from the selectable fixed costs. Tested positive, zero, and negative contribution margins. |
+| Scenario comparison | Named and duplicated three options, confirmed incomplete costs remained blank, verified distinct $65,100 and $66,750 capital estimates, and checked the three-option limit. Reload restored the selected option. Removing a test option preserved the other plans. |
+| Customer acquisition | $500 for 100 customers gave $5.00 target CPA. A 2.5% assumed conversion required 4,000 people. $150 spent for 20 customers gave $7.50 actual CPA, $2.50 above target. Checked zero and negative counts, zero and negative conversion, and blank actuals. |
+| Purpose and allocation | The human-connections theme produced a coffee conversation suggestion for a flower and coffee shop. The custom split totaled 100% and reconciled a three-cent budget. |
+| Existing storage | Loaded a legacy plan and restored its name, date and checklist. Conflicting $800 startup and $600 marketing values reconciled to $800 with an on-page notice. |
+| Exports and layout | Verified the actual CPA and budget balance in the downloaded CSV. Verified print-button invocation and a printable PDF. Checked 320, 390, 768, 900 and 1,440 px for horizontal page overflow, with zero JavaScript console errors. |
+
 ## Future real-user testing
 
 - [ ] Recruit prospective first-time entrepreneurs and explain the test session and how you will use their feedback.

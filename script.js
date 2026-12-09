@@ -10,11 +10,13 @@ const integerRange = (start, end) => Array.from({ length: end - start + 1 }, (_,
 
 const types = ["Flower Shop", "Coffee Shop", "Flower & Coffee Shop", "Other"];
 const audiences = ["College students", "Young professionals", "Local residents", "Families", "Tourists", "Couples"];
+const purposes = ["Meaningful human connections", "Community engagement", "Creative experiences",
+  "Convenience", "Sustainability", "Personal expression", "Other"];
 const profileFields = [
   ["name", "Business name", "text"], ["type", "Business type", types],
   ["location", "Business location", "text"], ["available", "Available startup budget (USD)", "money"],
   ["target", "Target customer group", "text"],
-  ["model", "Business model", ["Physical Store", "Online Store", "Pop-up Shop", "Hybrid"]],
+  ["model", "Business model", ["Pop-up Shop", "Online Store", "Small Physical Store", "Large Physical Store", "Physical Store", "Hybrid"]],
   ["opening", "Expected opening date", "date"]
 ];
 const startupFields = [
@@ -36,12 +38,33 @@ const breakFields = [
 ];
 const sections = {
   "profile-fields": profileFields,
+  "purpose-fields": [["purpose", "Purpose theme (optional)", purposes], ["purposeNote", "Describe your purpose (optional)", "long-text"]],
   "startup-fields": startupFields,
   "monthly-fields": monthlyFields,
   "reserve-fields": [["months", "Months of operating reserve", integerRange(1, 12)],
     ["contingency", "Contingency (%)", "percent"]],
   "break-fields": breakFields,
-  "marketing-fields": [["audience", "Primary audience", audiences], ["adBudget", "Launch marketing budget (USD)", "money"]]
+  "marketing-fields": [["audience", "Primary audience", audiences], ["adBudget", "Launch marketing budget (USD)", "money"]],
+  "goal-fields": [["customerGoal", "Target new customers", "count"], ["conversion", "Assumed reach-to-purchase conversion (%)", "percent"]],
+  "actual-fields": [["actualSpend", "Actual marketing spending (USD)", "money"], ["actualCustomers", "Actual new customers", "count"]]
+};
+
+const expenseGuides = {
+  deposit: "Upfront money held by the landlord. Ask how many months of rent are required.",
+  renovation: "Changes to make the space usable. Request written quotes for the work you need.",
+  equipment: "Tools, machines, shelves, or furniture. Compare new, used, and leased prices.",
+  initial: "Stock for your first sales. List opening quantities and request supplier quotes.",
+  registration: "Fees you expect to pay before opening. Check the official sources for your location.",
+  branding: "Design, signage, or site setup. Compare quotes and separate recurring subscriptions.",
+  campaign: "Your one-time launch promotion. Estimate event, print, and advertising costs together.",
+  otherStartup: "Any other one-time costs, such as setup or delivery. List and price each item.",
+  rent: "What you pay for the space each month. Compare local listings and ask what rent includes.",
+  wages: "Monthly staffing budget. Estimate paid hours × hourly cost and include employer costs you can verify.",
+  utilities: "Typical monthly energy, water, internet, or similar bills. Ask for a recent bill or provider estimate.",
+  replenishment: "Stock you buy after opening. Estimate quantities using unit costs and expected sales.",
+  insurance: "Recurring insurance premiums. Ask providers for comparable written quotes.",
+  promotion: "Marketing after launch. Add recurring advertising, printing, and subscriptions.",
+  otherMonthly: "Other repeat bills, such as software or maintenance. Convert annual charges to monthly amounts."
 };
 
 const weeks = [
@@ -115,6 +138,14 @@ const typeWeights = {
   "Flower & Coffee Shop": [35, 25, 25, 15], "Other": [30, 25, 25, 20]
 };
 const audienceChannel = [2, 2, 2, 0, 1, 0];
+const purposeRules = [
+  [/connect|conversation|friend/i, "Invite neighbors to a small conversation event with a shared activity.", "For a flower and coffee shop, pair a flower-arranging table with a coffee conversation hour and invite a local artist."],
+  [/community|neighbor|local/i, "Co-host an introduction with a neighborhood group and give the partner a trackable invitation."],
+  [/creat|workshop|art/i, "Run a short hands-on workshop and offer a follow-up visit to participants."],
+  [/convenien|quick|easy/i, "Promote a preorder or express pickup option with clear hours and directions."],
+  [/sustainab|reuse|recycl|waste/i, "Demonstrate one verifiable reuse or waste-reduction practice in your opening event."],
+  [/personal|express|custom/i, "Offer a customization activity and invite customers to share their own designs."]
+];
 
 const example = {
   name: "Petal & Pour", type: "Flower & Coffee Shop", location: "Spokane, WA", available: "65000",
@@ -143,13 +174,18 @@ function addField(id, title, kind, parent) {
     if (!["months"].includes(id)) input.add(new Option("Choose an option", ""));
     kind.forEach(choice => input.add(new Option(choice, choice)));
   } else {
-    input = node("input");
-    const isNumeric = ["money", "percent", "days", "weight"].includes(kind);
-    input.type = isNumeric ? "number" : kind === "date" ? "text" : kind;
+    input = node(kind === "long-text" ? "textarea" : "input");
+    const isNumeric = ["money", "percent", "days", "weight", "count"].includes(kind);
+    if (kind === "long-text") {
+      input.maxLength = 300;
+      input.rows = 2;
+    } else {
+      input.type = isNumeric ? "number" : kind === "date" ? "text" : kind;
+    }
     if (kind === "text") input.maxLength = 100;
     if (isNumeric) {
       input.min = kind === "days" ? "1" : "0";
-      input.max = { money: "100000000", percent: "100", days: "31", weight: "100" }[kind];
+      input.max = { money: "100000000", percent: "100", days: "31", weight: "100", count: "100000000" }[kind];
       input.step = ["money", "percent"].includes(kind) ? "0.01" : "1";
       input.inputMode = input.step === "1" ? "numeric" : "decimal";
     }
@@ -166,12 +202,35 @@ function addField(id, title, kind, parent) {
     input.setAttribute("aria-describedby", hint.id);
     wrapper.append(hint);
   }
+  if (expenseGuides[id]) {
+    const guide = node("p", expenseGuides[id], "field-guide");
+    guide.id = id + "-guide";
+    guide.dataset.beginner = "";
+    input.setAttribute("aria-describedby", guide.id);
+    wrapper.append(guide);
+  }
   parent.append(wrapper);
   return input;
 }
 
 Object.entries(sections).forEach(([id, fields]) => fields.forEach(field => addField(...field, $(id))));
 const fieldIds = Object.values(sections).flat().map(([id]) => id);
+const scenarioName = addField("scenario-name", "Name of current option", "text", $("scenario-fields"));
+const scenarioSelect = node("select");
+scenarioSelect.id = "scenario-select";
+const scenarioPicker = node("div", undefined, "field");
+const scenarioLabel = node("label", "Select an option to edit");
+scenarioLabel.htmlFor = scenarioSelect.id;
+scenarioPicker.append(scenarioLabel, scenarioSelect);
+$("scenario-fields").prepend(scenarioPicker);
+const fixedChoices = monthlyFields.filter(([id]) => id !== "replenishment").map(([id, label]) => {
+  const wrapper = node("label", undefined, "task");
+  const check = node("input");
+  check.type = "checkbox";
+  wrapper.append(check, node("span", label));
+  $("fixed-choices").append(wrapper);
+  return { id, check };
+});
 const weightInputs = [];
 const allocations = [];
 const allocationList = node("ul", undefined, "allocation-list");
@@ -207,15 +266,27 @@ let state = {};
 let isExample = false;
 let customWeights = null;
 let chartMode = "capital";
+let scenarios = [{ name: "My business", plan: {} }];
+let activeScenario = 0;
+let planningMode = "beginner";
+let currentStep = 0;
+const stepIds = ["profile", "budget", "options", "marketing", "roadmap", "summary"];
 
 function values() {
   return Object.fromEntries(fieldIds.map(id => [id, $(id).value]));
 }
 
+function snapshot() {
+  return { fields: values(), checked: tasks.map(task => task.checked), isExample, customWeights,
+    fixedChecks: fixedChoices.filter(choice => choice.check.checked).map(choice => choice.id) };
+}
+
 function storePlan() {
+  const plan = snapshot();
+  scenarios[activeScenario].plan = plan;
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      fields: values(), checked: tasks.map(task => task.checked), isExample, customWeights
+      ...plan, scenarios, activeScenario, planningMode, currentStep, budgetSynced: true
     }));
     $("storage").textContent = "Progress is saved in this browser.";
     return true;
@@ -226,11 +297,22 @@ function storePlan() {
 }
 
 function loadPlan(plan) {
+  scenarioName.value = scenarios[activeScenario].name;
   fieldIds.forEach(id => {
-    $(id).value = typeof plan.fields?.[id] === "string" ? plan.fields[id] : id === "months" ? "3" : "";
+    const defaults = { months: "3", customerGoal: "100" };
+    $(id).value = typeof plan.fields?.[id] === "string" ? plan.fields[id] : defaults[id] ?? "";
   });
+  // Startup costs from older plans used the campaign field. Preserve that amount if both legacy entries exist.
+  const launchBudget = $("campaign").value || $("adBudget").value;
+  $("campaign").value = launchBudget;
+  $("adBudget").value = launchBudget;
   if (!$("months").value) $("months").value = "3";
   tasks.forEach((task, i) => { task.checked = plan.checked?.[i] === true; });
+  fixedChoices.forEach(({ id, check }) => {
+    check.checked = Array.isArray(plan.fixedChecks) ? plan.fixedChecks.includes(id) : ["rent", "insurance"].includes(id);
+  });
+  $("fixed-status").textContent = "";
+  $("preset-status").textContent = "";
   isExample = plan.isExample === true;
   customWeights = Array.isArray(plan.customWeights) && plan.customWeights.length === channels.length &&
     plan.customWeights.every(weight => Number.isInteger(weight) && weight >= 0 && weight <= 100) &&
@@ -242,16 +324,29 @@ function loadPlan(plan) {
   render(true);
 }
 
-function number(id, multiplier = 1) {
-  const input = $(id);
+function numericValue(input, multiplier) {
   const value = input.valueAsNumber;
   const invalid = !input.validity.valid || (input.value !== "" && !Number.isFinite(value));
-  input.setAttribute("aria-invalid", String(invalid));
-  return invalid || input.value === "" ? null : Math.round(value * multiplier);
+  return { amount: invalid || input.value === "" ? null : Math.round(value * multiplier), invalid };
 }
 
-function costGroup(fields) {
-  const rows = fields.map(([id, label]) => [label, number(id, 100)]);
+function number(id, multiplier = 1) {
+  const input = $(id);
+  const { amount, invalid } = numericValue(input, multiplier);
+  input.setAttribute("aria-invalid", String(invalid));
+  return amount;
+}
+
+function scenarioReader(fields) {
+  return (id, multiplier = 1) => {
+    const input = $(id).cloneNode(false);
+    input.value = fields[id] ?? "";
+    return numericValue(input, multiplier).amount;
+  };
+}
+
+function costGroup(fields, read) {
+  const rows = fields.map(([id, label]) => [label, read(id, 100)]);
   return { rows, sum: rows.some(([, value]) => value === null) ? null : rows.reduce((sum, [, value]) => sum + value, 0) };
 }
 
@@ -269,12 +364,11 @@ function notice(text, warning = false) {
   return node("p", text, warning ? "notice warning" : "notice");
 }
 
-function budget() {
-  const startup = costGroup(startupFields);
-  const monthly = costGroup(monthlyFields);
-  const available = number("available", 100);
-  const months = Number($("months").value);
-  const rate = number("contingency", 100);
+function calculateBudget(read, months) {
+  const startup = costGroup(startupFields, read);
+  const monthly = costGroup(monthlyFields, read);
+  const available = read("available", 100);
+  const rate = read("contingency", 100);
   const reserve = monthly.sum === null ? null : monthly.sum * months;
   const contingency = startup.sum === null || rate === null ? null : Math.round(startup.sum * rate / 10000);
   const total = [startup.sum, reserve, contingency].some(value => value === null) ? null : startup.sum + reserve + contingency;
@@ -288,6 +382,12 @@ function budget() {
     ["Contingency fund", usd(contingency)], [balanceLabel, usd(balance === null ? null : Math.abs(balance))],
     ["Budget used", used]
   ];
+  return { rows, startup, monthly, reserve, contingency, total, available, balance, months, rate };
+}
+
+function budget() {
+  const data = calculateBudget(number, Number($("months").value));
+  const { rows, total, available, balance, rate } = data;
   const result = $("budget-results");
   result.replaceChildren(metrics(rows));
   if (total === null || available === null) result.append(notice("Complete the budget, cost, and contingency fields with valid nonnegative values. Enter 0 for costs that don’t apply.", true));
@@ -295,7 +395,7 @@ function budget() {
   if (available === 0) result.append(notice("Budget used requires an available budget above $0."));
   if (total === 0) result.append(notice("Your estimate is $0. Check whether any opening or operating expenses are missing.", true));
   if (rate !== null && rate > 5000) result.append(notice("Your contingency exceeds 50% of one-time costs. Check that this is the buffer you intend."));
-  return { rows, startup, monthly, reserve, contingency, total, available, balance, months, rate };
+  return data;
 }
 
 function drawExpenses(data) {
@@ -332,13 +432,18 @@ function drawExpenses(data) {
   target.replaceChildren(list);
 }
 
-function breakEven() {
-  const revenue = number("revenue", 100);
-  const variable = number("variable", 100);
-  const fixed = number("fixed", 100);
-  const days = number("days");
+function calculateBreakEven(read) {
+  const revenue = read("revenue", 100);
+  const variable = read("variable", 100);
+  const fixed = read("fixed", 100);
+  const days = read("days");
   const margin = revenue === null || variable === null ? null : revenue - variable;
   const monthly = margin > 0 && fixed !== null ? Math.ceil(fixed / margin) : null;
+  return { revenue, variable, fixed, days, margin, monthly };
+}
+
+function breakEven() {
+  const { revenue, variable, fixed, days, margin, monthly } = calculateBreakEven(number);
   const daily = monthly !== null && days > 0 ? Math.ceil(monthly / days) : null;
   const breakRevenue = monthly === null ? null : BigInt(monthly) * BigInt(revenue);
   const revenueLabel = breakRevenue === null ? "—" :
@@ -421,6 +526,10 @@ function marketing(fields, resetDraft) {
   if (location) recommendations.push("Choose one partner serving " + location + " and ask how they share local opening announcements.");
   if (target && target.toLowerCase() !== fields.audience.toLowerCase()) recommendations.push("Show the offer to a few people in your intended group (“" + target + "”) and ask where they would expect to hear about it.");
   if (fields.model === "Online Store") recommendations.push("Use online bookings, shipping, or pickup options for any in-person ideas you adopt.");
+  const selectedRule = purposeRules[purposes.indexOf(fields.purpose)];
+  const purposeRule = selectedRule ?? purposeRules.find(([pattern]) => pattern.test(fields.purposeNote));
+  if (purposeRule) recommendations.unshift(type === "Flower & Coffee Shop" && purposeRule[2] ? purposeRule[2] : purposeRule[1]);
+  else if (fields.purposeNote.trim()) recommendations.unshift("Test one opening offer that expresses your stated purpose. Ask participants which part of the experience delivered it.");
   if (budget !== null && budget < 20000) recommendations.unshift("Start with partner mentions and organic posts. Choose an offer you can deliver within your current budget.");
   $("recommendations").replaceChildren(...recommendations.map(tip => node("li", tip)));
   channels.forEach((channel, index) => {
@@ -432,7 +541,43 @@ function marketing(fields, resetDraft) {
   });
   allocationTotal.textContent = "Total allocated: 100% · " + usd(budget);
   if (budget === null) allocationTotal.textContent += " · Enter a valid launch marketing budget.";
-  return { budget, recommendations, percentages, amounts, context };
+  return { budget, recommendations, percentages, amounts, context, acquisition: customerAcquisition(budget, fields, recommendations) };
+}
+
+function customerAcquisition(budget, fields, recommendations) {
+  const goal = number("customerGoal");
+  const conversion = number("conversion", 100);
+  const spend = number("actualSpend", 100);
+  const actualCustomers = number("actualCustomers");
+  const targetCpa = goal > 0 && budget !== null ? Math.round(budget / goal) : null;
+  const reach = goal > 0 && conversion > 0 ? Math.ceil(goal * 10000 / conversion) : null;
+  const actualCpa = actualCustomers > 0 && spend !== null ? Math.round(spend / actualCustomers) : null;
+  const goals = [
+    ["New customer goal", formatCount(goal)], ["Target cost per acquisition", usd(targetCpa)],
+    ["Required reach", formatCount(reach)]
+  ];
+  const actuals = [
+    ["Actual campaign spending", usd(spend)], ["Actual new customers", formatCount(actualCustomers)],
+    ["Actual cost per acquisition", usd(actualCpa)]
+  ];
+  const comparison = actualCpa !== null && targetCpa !== null
+    ? actualCpa === targetCpa ? "Actual CPA matches your target."
+      : "Actual CPA is " + usd(Math.abs(actualCpa - targetCpa)) + (actualCpa > targetCpa ? " above" : " below") + " your target."
+    : "";
+  $("goal-results").replaceChildren(metrics(goals));
+  if (!(goal > 0) || !(conversion > 0)) $("goal-results").append(notice("Enter a positive customer goal and a conversion assumption above 0% to estimate required reach."));
+  if (budget === null) $("goal-results").append(node("p", "Enter a launch budget to calculate your target cost per acquisition.", "muted help"));
+  $("actual-results").replaceChildren(metrics(actuals));
+  if (comparison) $("actual-results").append(node("p", comparison, "help"));
+  else if (actualCustomers === 0) $("actual-results").append(node("p", "Actual CPA is unavailable until the campaign has acquired at least one customer.", "help"));
+  const plan = [
+    "Week 1 · Define one opening offer for " + (fields.audience || fields.target.trim() || "your chosen audience") + ". Set up a sign-up link or a simple campaign code.",
+    "Week 2 · Test a message with a small group. " + recommendations[0],
+    "Week 3 · Share the best-performing message through your preferred channels. Track reach, spend, and first purchases.",
+    "Week 4 · Follow up with customers who opted in. Compare actual CPA with your target and decide what to repeat."
+  ];
+  $("customer-weeks").replaceChildren(...plan.map(item => node("li", item)));
+  return { goal, conversion, spend, actualCustomers, targetCpa, reach, actualCpa, goals, actuals, comparison, plan };
 }
 
 function progress() {
@@ -443,6 +588,82 @@ function progress() {
   const text = percent + "% complete · " + checked + " of " + tasks.length + " tasks";
   $("progress-label").textContent = text;
   return text;
+}
+
+function roadmapSummary() {
+  let position = 0;
+  return weeks.map(([title, items], index) => {
+    const group = node("div", undefined, "summary-week");
+    const list = node("ul", undefined, "summary-list");
+    items.forEach(item => list.append(node("li", (tasks[position++].checked ? "Complete · " : "To do · ") + item)));
+    group.append(node("strong", "Week " + (index + 1) + " · " + title), list);
+    return group;
+  });
+}
+
+function renderScenarios(activeBudget, activeBreak) {
+  $("active-plan").textContent = "Editing business option: " + scenarios[activeScenario].name;
+  scenarioSelect.replaceChildren(...scenarios.map((entry, i) => new Option(entry.name, String(i))));
+  scenarioSelect.value = String(activeScenario);
+  $("add-scenario").disabled = scenarios.length >= 3;
+  $("duplicate-scenario").disabled = scenarios.length >= 3;
+  $("delete-scenario").disabled = scenarios.length <= 1;
+  const comparisons = scenarios.map((entry, i) => {
+    if (i === activeScenario) return { budget: activeBudget, breakEven: activeBreak, illustrative: isExample };
+    const fields = entry.plan.fields ?? {};
+    const read = scenarioReader(fields);
+    const months = Number(fields.months);
+    return { budget: calculateBudget(read, months >= 1 && months <= 12 ? months : 3),
+      breakEven: calculateBreakEven(read), illustrative: entry.plan.isExample };
+  });
+  const table = node("table", undefined, "comparison-table");
+  table.append(node("caption", "Estimated costs and funding by business option"));
+  const head = table.createTHead().insertRow();
+  head.append(node("th", "Metric"), ...scenarios.map((entry, i) => {
+    const heading = node("th", entry.name + (i === activeScenario ? " (editing)" : ""));
+    heading.scope = "col";
+    return heading;
+  }));
+  const tableRows = [
+    ["Cost source", x => x.illustrative ? "Includes illustrative assumptions" : "Your entries"],
+    ["One-time costs", x => usd(x.budget.startup.sum)], ["Monthly operating expenses", x => usd(x.budget.monthly.sum)],
+    ["Operating reserve", x => usd(x.budget.reserve)], ["Contingency fund", x => usd(x.budget.contingency)],
+    ["Total required capital", x => usd(x.budget.total)], ["Available budget", x => usd(x.budget.available)],
+    ["Remaining budget or shortfall", x => x.budget.balance === null ? "—" :
+      usd(Math.abs(x.budget.balance)) + (x.budget.balance < 0 ? " shortfall" : " remaining")],
+    ["Monthly break-even customers", x => formatCount(x.breakEven.monthly)]
+  ];
+  const body = table.createTBody();
+  tableRows.forEach(([label, prepare]) => {
+    const row = body.insertRow();
+    const heading = node("th", label);
+    heading.scope = "row";
+    row.append(heading, ...comparisons.map(entry => node("td", prepare(entry))));
+  });
+  const scroll = node("div", undefined, "comparison-scroll");
+  scroll.tabIndex = 0;
+  scroll.setAttribute("role", "region");
+  scroll.setAttribute("aria-label", "Scrollable business options comparison");
+  scroll.append(table);
+  const chart = node("div", undefined, "chart-box");
+  chart.append(node("h4", "Total startup capital by option"));
+  const max = Math.max(...comparisons.map(x => x.budget.total ?? 0), 1);
+  const bars = node("ul", undefined, "chart-rows");
+  comparisons.forEach(({ budget: { total } }, i) => {
+    const row = node("li", undefined, "chart-row");
+    row.append(node("span", scenarios[i].name), node("strong", total === null ? "Estimate incomplete" : usd(total)));
+    if (total !== null) {
+      const track = node("div", undefined, "track");
+      track.setAttribute("aria-hidden", "true");
+      const bar = node("span");
+      bar.style.width = (100 * total / max) + "%";
+      track.append(bar);
+      row.append(track);
+    }
+    bars.append(row);
+  });
+  chart.append(bars);
+  $("scenario-comparison").replaceChildren(scroll, chart, node("p", "A dash means more information is needed or break-even is unavailable.", "muted help"));
 }
 
 function validateOpeningDate(value) {
@@ -466,18 +687,28 @@ function summary(fields, finances, breakData, campaign, launch) {
   ].filter(Boolean).join(" · ");
   const strategy = node("ol", undefined, "summary-list");
   const allocation = node("ul", undefined, "summary-list");
+  const acquisition = campaign.acquisition;
+  const weekly = node("ol", undefined, "summary-list");
+  acquisition.plan.forEach(item => weekly.append(node("li", item)));
   campaign.recommendations.forEach(tip => strategy.append(node("li", tip)));
   channels.forEach((channel, i) => allocation.append(node("li", channel + " · " + campaign.percentages[i] + "% · " + usd(campaign.amounts[i]))));
   target.replaceChildren(
     node("p", profile, "lede"),
-    ...(isExample ? [notice("This plan uses illustrative example data.")] : []),
+    node("p", "Selected business option: " + scenarios[activeScenario].name, "help"),
+    ...(fields.purpose || fields.purposeNote.trim() ? [node("p", "Business purpose: " + [fields.purpose, fields.purposeNote.trim()].filter(Boolean).join(" · "), "help")] : []),
+    ...(isExample ? [notice("This scenario started with illustrative assumptions. Replace sample costs with quotes before using it to make decisions.")] : []),
+    node("p", "Planning inputs reflect your entries and assumptions. Totals, break-even, CPA and reach are calculated. Actual performance appears only when you record it.", "muted help"),
     node("h4", "Finances"),
     metrics([["Available startup budget", usd(finances.available)], ...finances.rows]),
     node("h4", "Break-even estimates"), metrics(breakData.rows),
     ...(breakData.margin !== null && breakData.margin <= 0 ? [node("p", "Break-even is unavailable at this contribution margin.")] : []),
     node("h4", "Recommended marketing strategy"), node("p", campaign.context, "muted"), strategy,
     node("h4", "Marketing budget allocation"), allocation,
-    node("h4", "Launch progress"), node("p", launch)
+    node("h4", "Customer acquisition targets"), metrics(acquisition.goals), weekly,
+    ...(acquisition.spend !== null || acquisition.actualCustomers !== null
+      ? [node("h4", "Recorded marketing performance"), metrics(acquisition.actuals), ...(acquisition.comparison ? [node("p", acquisition.comparison)] : [])] : []),
+    node("h4", "30-day launch roadmap"), node("p", launch),
+    ...roadmapSummary()
   );
 }
 
@@ -493,6 +724,7 @@ function render(resetDraft = false) {
   const campaign = marketing(fields, resetDraft);
   const launch = progress();
   summary(fields, finances, breakData, campaign, launch);
+  renderScenarios(finances, breakData);
   state = { fields, finances, breakData, campaign, launch };
 }
 
@@ -514,6 +746,8 @@ function downloadCsv() {
   const rows = [
     ["Metric", "Value", "Unit"],
     ["Business name", fields.name, ""], ["Business type", fields.type, ""],
+    ["Business option", scenarios[activeScenario].name, ""],
+    ["Business purpose", [fields.purpose, fields.purposeNote.trim()].filter(Boolean).join(" · "), ""],
     ["Illustrative example loaded", isExample ? "Yes" : "No", ""],
     ["Available budget", csvMoney(b.available), "USD"], ["One-time costs", csvMoney(b.startup.sum), "USD"],
     ["Monthly operating costs", csvMoney(b.monthly.sum), "USD"], ["Reserve months", b.months, "months"],
@@ -529,6 +763,11 @@ function downloadCsv() {
   channels.forEach((channel, i) => {
     rows.push([channel, m.percentages[i], "%"], [channel, csvMoney(m.amounts[i]), "USD"]);
   });
+  const a = m.acquisition;
+  rows.push(["New customer goal", a.goal, "customers"], ["Assumed conversion", a.conversion === null ? null : a.conversion / 100, "%"],
+    ["Target CPA", csvMoney(a.targetCpa), "USD"], ["Required reach", a.reach, "people"],
+    ["Actual campaign spending", csvMoney(a.spend), "USD"], ["Actual new customers", a.actualCustomers, "customers"],
+    ["Actual CPA", csvMoney(a.actualCpa), "USD"], ["Launch roadmap progress", state.launch, ""]);
   const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const link = node("a");
@@ -542,13 +781,22 @@ function downloadCsv() {
 }
 
 $("planner").addEventListener("input", event => {
+  const id = event.target.id;
+  if (event.target === scenarioSelect) return;
+  if (event.target === scenarioName) {
+    scenarios[activeScenario].name = scenarioName.value.trim() || "Option " + (activeScenario + 1);
+  }
+  if (id === "campaign" || id === "adBudget") {
+    $(id === "campaign" ? "adBudget" : "campaign").value = event.target.value;
+  }
   if (weightInputs.includes(event.target)) {
     number(event.target.id);
     $("allocation-status").textContent = "Apply custom allocation to update the plan.";
     return;
   }
-  render(["type", "audience", "adBudget"].includes(event.target.id));
-  if (["type", "audience", "adBudget"].includes(event.target.id)) $("allocation-status").textContent = "";
+  const refreshWeights = ["type", "audience", "adBudget", "campaign"].includes(id);
+  render(refreshWeights);
+  if (refreshWeights) $("allocation-status").textContent = "";
   storePlan();
 });
 document.querySelectorAll("[data-chart]").forEach(button => button.addEventListener("click", () => {
@@ -573,21 +821,30 @@ $("use-suggested").addEventListener("click", () => {
   $("allocation-status").textContent = "Suggested allocation restored.";
 });
 $("example").addEventListener("click", () => {
-  const hasPlan = fieldIds.some(id => id !== "months" && $(id).value) || $("months").value !== "3" ||
+  const hasPlan = fieldIds.some(id => !["months", "customerGoal"].includes(id) && $(id).value) || $("months").value !== "3" ||
+    $("customerGoal").value !== "100" ||
     tasks.some(task => task.checked) || customWeights !== null;
-  if (hasPlan && !window.confirm("Replace your current plan with example data?")) return;
+  if (hasPlan && !window.confirm("Replace the current option with example data?")) return;
   loadPlan({ fields: example, isExample: true });
   storePlan();
   window.location.hash = "example-banner";
 });
 function reset() {
-  if (!window.confirm("Clear all FirstBloom inputs and checklist progress?")) return;
+  if (!window.confirm("Clear all FirstBloom options, inputs, and checklist progress?")) return;
+  scenarios = [{ name: "My business", plan: {} }];
+  activeScenario = 0;
+  scenarioName.value = scenarios[0].name;
   loadPlan({});
   const saved = storePlan();
   $("action-status").textContent = saved ? "Project reset." : "Project reset for this session.";
   window.location.hash = "profile";
 }
-$("clear-example").addEventListener("click", reset);
+$("clear-example").addEventListener("click", () => {
+  if (!window.confirm("Clear the current example option?")) return;
+  loadPlan({});
+  storePlan();
+  moveToStep(0);
+});
 $("reset").addEventListener("click", reset);
 $("save").addEventListener("click", () => {
   $("action-status").textContent = storePlan() ? "Project saved in this browser." : "Unable to save. Browser storage is unavailable.";
@@ -595,19 +852,167 @@ $("save").addEventListener("click", () => {
 $("csv").addEventListener("click", downloadCsv);
 $("print").addEventListener("click", () => window.print());
 
+const modelBudget = {
+  "Pop-up Shop": [0.3, 0.25, 0.35, 0.4],
+  "Online Store": [0.15, 0.22, 0.1, 0.25],
+  "Small Physical Store": [0.7, 0.75, 0.65, 0.7],
+  "Large Physical Store": [1.55, 1.4, 1.5, 1.55],
+  "Physical Store": [1, 1, 1, 1],
+  "Hybrid": [0.8, 0.9, 0.7, 0.8]
+};
+const conceptBudget = { "Flower Shop": 0.65, "Coffee Shop": 0.8, "Flower & Coffee Shop": 1, "Other": 0.72 };
+
+$("load-budget-example").addEventListener("click", () => {
+  const type = $("type").value;
+  const model = $("model").value;
+  if (!type || !model) {
+    $("preset-status").textContent = "Choose a business type and model in Your Business Idea first.";
+    return;
+  }
+  const costFields = [...startupFields, ...monthlyFields];
+  if (costFields.some(([id]) => $(id).value) && !window.confirm("Replace the expense estimates in this option with illustrative amounts?")) return;
+  const [space, setup, rent, staffing] = modelBudget[model];
+  const factors = { deposit: space, renovation: space, rent, wages: staffing, utilities: rent };
+  costFields.forEach(([id]) => {
+    const amount = Number(example[id]) * conceptBudget[type] * (factors[id] ?? setup);
+    $(id).value = String(Math.round(amount / 10) * 10);
+  });
+  $("adBudget").value = $("campaign").value;
+  $("contingency").value = "10";
+  isExample = true;
+  $("example-banner").hidden = false;
+  $("preset-status").textContent = "Illustrative costs loaded. Compare quotes before relying on them.";
+  render(true);
+  storePlan();
+});
+
+$("import-fixed").addEventListener("click", () => {
+  const selected = fixedChoices.filter(choice => choice.check.checked);
+  const amounts = selected.map(choice => number(choice.id, 100));
+  const total = amounts.reduce((sum, value) => sum + (value ?? 0), 0);
+  if (!selected.length || amounts.includes(null) || total > Number($("fixed").max) * 100) {
+    $("fixed-status").textContent = "Select at least one fixed cost and fill in valid amounts in the monthly budget. The total must be within the fixed-expense field limit.";
+    return;
+  }
+  $("fixed").value = String(total / 100);
+  $("fixed-status").textContent = usd(total) + " copied to monthly fixed expenses. Copy again if the underlying estimates change.";
+  render();
+  storePlan();
+});
+
+scenarioSelect.addEventListener("change", () => {
+  scenarios[activeScenario].plan = snapshot();
+  activeScenario = Number(scenarioSelect.value);
+  loadPlan(scenarios[activeScenario].plan);
+  $("scenario-status").textContent = "Editing " + scenarios[activeScenario].name + ".";
+  storePlan();
+});
+
+function addScenario(duplicate) {
+  if (scenarios.length >= 3) return;
+  const current = scenarios[activeScenario];
+  current.plan = snapshot();
+  const name = duplicate ? (current.name.slice(0, 93) + " (copy)") : "Option " + (scenarios.length + 1);
+  scenarios.push({ name, plan: duplicate ? snapshot() : {} });
+  activeScenario = scenarios.length - 1;
+  loadPlan(scenarios[activeScenario].plan);
+  $("scenario-status").textContent = (duplicate ? "Duplicated as " : "Created ") + name + ". Choose another planning step to edit this option.";
+  storePlan();
+  scenarioName.focus();
+}
+$("add-scenario").addEventListener("click", () => addScenario(false));
+$("duplicate-scenario").addEventListener("click", () => addScenario(true));
+$("delete-scenario").addEventListener("click", () => {
+  if (scenarios.length <= 1 || !window.confirm("Remove " + scenarios[activeScenario].name + " and its saved plan?")) return;
+  scenarios.splice(activeScenario, 1);
+  activeScenario = Math.min(activeScenario, scenarios.length - 1);
+  loadPlan(scenarios[activeScenario].plan);
+  $("scenario-status").textContent = "Option removed. Editing " + scenarios[activeScenario].name + ".";
+  storePlan();
+  scenarioName.focus();
+});
+
 function updateNavigation() {
   const hash = window.location.hash;
+  const step = stepIds.indexOf(hash.slice(1));
+  if (step >= 0) currentStep = step;
+  if (hash === "#break-even") currentStep = 1;
+  if (hash === "#example-banner") currentStep = 0;
+  const beginner = planningMode === "beginner";
+  document.querySelectorAll("[data-step]").forEach(panel => {
+    panel.hidden = beginner && Number(panel.dataset.step) !== currentStep;
+  });
+  document.querySelectorAll("[data-beginner]").forEach(item => { item.hidden = !beginner; });
+  document.querySelectorAll("[data-mode]").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.mode === planningMode));
+  });
+  $("mode-help").textContent = beginner ? "Work through one step at a time with example budgets and help finding real costs." :
+    "All six steps are visible. Edit any expense or assumption directly.";
   document.querySelectorAll(".rail a").forEach(link => {
-    if (link.hash === hash || (!hash && link.hash === "#profile")) link.setAttribute("aria-current", "location");
+    if (link.hash === "#" + stepIds[currentStep]) link.setAttribute("aria-current", "step");
     else link.removeAttribute("aria-current");
   });
+  const titles = document.querySelectorAll(".rail a");
+  const title = titles[currentStep].textContent.trim().replace(/^\d+\s+/, "");
+  $("step-label").textContent = "Step " + (currentStep + 1) + " of 6 · " + title;
+  $("step-progress").value = currentStep + 1;
+  $("step-back").disabled = currentStep === 0;
+  $("step-next").disabled = currentStep === stepIds.length - 1;
 }
-window.addEventListener("hashchange", updateNavigation);
-updateNavigation();
+
+function moveToStep(index) {
+  if (index < 0 || index >= stepIds.length) return;
+  window.location.hash = stepIds[index];
+  updateNavigation();
+  $(stepIds[index]).scrollIntoView();
+  $(stepIds[index]).tabIndex = -1;
+  $(stepIds[index]).focus({ preventScroll: true });
+  storePlan();
+}
+
+$("step-back").addEventListener("click", () => moveToStep(currentStep - 1));
+$("step-next").addEventListener("click", () => moveToStep(currentStep + 1));
+document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
+  planningMode = button.dataset.mode;
+  updateNavigation();
+  storePlan();
+}));
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  const index = stepIds.indexOf(link.hash.slice(1));
+  if (index < 0) return;
+  link.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    moveToStep(index);
+  });
+});
+window.addEventListener("hashchange", () => {
+  updateNavigation();
+  storePlan();
+});
 
 try {
-  loadPlan(JSON.parse(localStorage.getItem(storageKey) || "{}") ?? {});
+  const saved = JSON.parse(localStorage.getItem(storageKey) || "{}") ?? {};
+  if (Array.isArray(saved.scenarios) && saved.scenarios.length > 0) {
+    scenarios = saved.scenarios.slice(0, 3).map((entry, index) => ({
+      name: typeof entry?.name === "string" && entry.name.trim() ? entry.name.slice(0, 100) : "Option " + (index + 1),
+      plan: entry?.plan ?? {}
+    }));
+    activeScenario = Number.isInteger(saved.activeScenario) && saved.activeScenario >= 0 &&
+      saved.activeScenario < scenarios.length ? saved.activeScenario : 0;
+  } else {
+    scenarios[0].plan = saved;
+  }
+  if (saved.planningMode === "custom") planningMode = "custom";
+  if (Number.isInteger(saved.currentStep) && saved.currentStep >= 0 && saved.currentStep < stepIds.length) currentStep = saved.currentStep;
+  loadPlan(scenarios[activeScenario].plan);
+  if (!saved.budgetSynced && saved.fields?.campaign && saved.fields?.adBudget && saved.fields.campaign !== saved.fields.adBudget) {
+    $("migration-status").textContent = "Your saved plan had two launch budgets. FirstBloom kept the startup budget amount (" +
+      usd(number("campaign", 100)) + "). The two planners now use that same amount. Check it before proceeding.";
+    $("migration-status").hidden = false;
+  }
 } catch {
   loadPlan({});
   $("storage").textContent = "Saved progress could not be loaded. New entries will start a new plan.";
 }
+updateNavigation();

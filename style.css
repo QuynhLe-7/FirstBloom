@@ -81,6 +81,23 @@ nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .field { display: grid; gap: .35rem; align-content: start; min-width: 0; }
 .field label, legend { font-weight: 650; font-size: .91rem; }
 .field input, .field select { width: 100%; min-width: 0; min-height: 43px; border-radius: 6px; border: 1px solid #aab4a7; background: #fff; color: var(--charcoal); padding: .48rem .63rem; }
+.field textarea { width: 100%; min-width: 0; resize: vertical; border: 1px solid #aab4a7; border-radius: 6px; color: var(--charcoal); background: #fff; padding: .48rem .63rem; font: inherit; }
+.field-guide { color: var(--muted); font-size: .83rem; }
+.planner-controls { padding-block: 1rem; }
+.planner-controls .segmented { margin-top: 0; }
+.step-controls { display: flex; justify-content: space-between; gap: .65rem; }
+button:disabled { opacity: .55; cursor: default; }
+.purpose, .guide { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .85rem; }
+.guide summary { font-weight: 650; cursor: pointer; }
+.guide button, #load-budget-example { margin-top: .6rem; }
+#marketing > h4 { margin-top: 1rem; }
+.comparison-scroll { max-width: 100%; overflow-x: auto; margin-top: .9rem; }
+.comparison-table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+.comparison-table caption { text-align: left; font-weight: 650; padding-block: .4rem; }
+.comparison-table th, .comparison-table td { border-bottom: 1px solid var(--line); padding: .5rem; text-align: left; min-width: 7.2rem; overflow-wrap: anywhere; }
+.comparison-table thead th { background: var(--tint); }
+.chart-row > :first-child, #active-plan { overflow-wrap: anywhere; }
+.summary-week { margin-top: .75rem; }
 .field [aria-invalid="true"] { border-color: #9f4949; background: #fff6f4; }
 fieldset { min-width: 0; border: 1px solid var(--line); border-radius: 9px; margin: 0; padding: .75rem; }
 fieldset .field + .field { margin-top: .6rem; }
@@ -148,9 +165,11 @@ footer { background: #e8ece1; padding-block: 1.7rem; border-top: 1px solid var(-
   @page { margin: 14mm; }
   body, .solution, .card, .metrics div { background: white; color: black; }
   .masthead, .skip, #problem, #evaluation, footer, .section-intro, .rail, .modules > :not(#summary), .print-hide, noscript { display: none !important; }
+  #summary[hidden] { display: block !important; }
   .shell, .workspace, .modules { display: block; width: 100%; }
   .solution, .card { padding: 0; border: 0; box-shadow: none; }
   #summary-title { font-size: 25pt; }
   #plan-summary h4 { break-after: avoid; }
   .metrics div, .summary-list li { break-inside: avoid; }
+  .summary-week > strong { break-after: avoid; }
 }

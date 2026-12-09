@@ -7,8 +7,8 @@
   <meta name="description" content="Plan startup costs, break-even sales, and your first customer campaign with FirstBloom.">
   <title>FirstBloom — Small Business Launch Planner</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23344d3b'/%3E%3Cpath d='M16 8v16M8 16h16m-14-6 12 12m0-12L10 22' stroke='%23fffefa' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./style.css">
-  <script src="./script.js?v=2" defer></script>
+  <link rel="stylesheet" href="./style.css?v=3">
+  <script src="./script.js?v=3" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#problem">Skip to content</a>
@@ -70,26 +70,49 @@
         <noscript><p class="notice">Enable JavaScript to use the planner.</p></noscript>
         <div class="workspace">
           <aside class="rail">
-            <nav aria-label="Planner modules">
-              <a href="#profile"><span aria-hidden="true">01</span> Business Profile</a>
-              <a href="#budget"><span aria-hidden="true">02</span> Startup Budget</a>
-              <a href="#break-even"><span aria-hidden="true">03</span> Break-Even</a>
-              <a href="#marketing"><span aria-hidden="true">04</span> First Customers</a>
-              <a href="#roadmap"><span aria-hidden="true">05</span> Launch Roadmap</a>
-              <a href="#summary"><span aria-hidden="true">06</span> Plan Summary</a>
+            <nav aria-label="Planning steps">
+              <a href="#profile"><span aria-hidden="true">01</span> Your Business Idea</a>
+              <a href="#budget"><span aria-hidden="true">02</span> Your Financial Readiness</a>
+              <a href="#options"><span aria-hidden="true">03</span> Your Business Options</a>
+              <a href="#marketing"><span aria-hidden="true">04</span> Your First Customers</a>
+              <a href="#roadmap"><span aria-hidden="true">05</span> Your Launch Roadmap</a>
+              <a href="#summary"><span aria-hidden="true">06</span> Your Business Plan</a>
             </nav>
             <p id="storage" role="status">Progress is saved in this browser.</p>
           </aside>
           <div class="modules" id="planner">
-            <p id="example-banner" class="notice" hidden>Example loaded. All sample figures are editable illustrative assumptions. <button id="clear-example" type="button" class="text-button">Clear example</button></p>
-            <section class="card" id="profile" aria-labelledby="profile-title">
+            <div class="card planner-controls">
+              <div class="segmented" role="group" aria-label="Planning mode">
+                <button type="button" data-mode="beginner" aria-pressed="true">Beginner Mode</button>
+                <button type="button" data-mode="custom" aria-pressed="false">Custom Mode</button>
+              </div>
+              <p id="mode-help" class="muted help"></p>
+              <p id="active-plan" class="help"></p>
+              <label class="progress-label" for="step-progress" id="step-label"></label>
+              <progress id="step-progress" max="6" value="1"></progress>
+            </div>
+            <p id="migration-status" class="notice" role="status" hidden></p>
+            <p id="example-banner" class="notice" hidden>This scenario started with illustrative assumptions, not verified market prices. Replace sample amounts with your estimates. <button id="clear-example" type="button" class="text-button">Clear example</button></p>
+            <section class="card" id="profile" data-step="0" aria-labelledby="profile-title">
               <h3 id="profile-title">Business Profile</h3>
               <p class="muted">Start with the basics. Your choices shape the marketing plan.</p>
               <div class="fields" id="profile-fields"></div>
+              <div class="purpose">
+                <h4>Business Purpose</h4>
+                <p class="muted">What do you want your business to bring to people's lives?</p>
+                <div class="fields" id="purpose-fields"></div>
+              </div>
             </section>
-            <section class="card" id="budget" aria-labelledby="budget-title">
+            <section class="card" id="budget" data-step="1" aria-labelledby="budget-title">
               <h3 id="budget-title">Startup Budget Planner</h3>
               <p class="muted">Enter each cost in USD. Use 0 for expenses that don’t apply. Any loaded sample figures are illustrative assumptions.</p>
+              <p class="muted help">The opening marketing campaign shares its amount with Your First Customers. Recurring monthly marketing belongs under operating expenses.</p>
+              <div class="notice" data-beginner>
+                <strong>Get your first estimates</strong>
+                <p class="help">Choose a business type and model in Your Business Idea. Use the example to see how the budget works, then replace amounts with quotes. Leave unknown costs blank.</p>
+                <button id="load-budget-example" type="button" class="secondary">Load illustrative budget for this model</button>
+                <p id="preset-status" class="help" role="status"></p>
+              </div>
               <div class="split">
                 <fieldset><legend>One-time startup costs</legend><div id="startup-fields"></div></fieldset>
                 <fieldset><legend>Monthly operating expenses</legend><div id="monthly-fields"></div></fieldset>
@@ -107,19 +130,48 @@
                 <div id="expense-chart"></div>
               </div>
             </section>
-            <section class="card" id="break-even" aria-labelledby="break-title">
+            <section class="card" id="break-even" data-step="1" aria-labelledby="break-title">
               <h3 id="break-title">Break-Even Calculator</h3>
               <p class="muted">Estimate how many customers you’ll need to cover your monthly costs.</p>
               <div class="fields" id="break-fields"></div>
               <p class="muted help">Contribution margin is what’s left from each sale after its variable cost. Enter fixed expenses separately and exclude costs already counted per customer, such as ingredients or packaging.</p>
+              <details class="guide" id="fixed-transfer">
+                <summary>Copy fixed costs from the monthly budget</summary>
+                <p class="muted help">Select only commitments you expect to pay each month regardless of sales. If a bill mixes fixed and variable costs, enter its fixed portion directly in the break-even field.</p>
+                <div id="fixed-choices"></div>
+                <button type="button" id="import-fixed" class="secondary">Use selected fixed costs</button>
+                <p id="fixed-status" role="status" class="help"></p>
+              </details>
               <div id="break-results"></div>
               <div class="chart-box" id="break-chart"></div>
             </section>
-            <section class="card" id="marketing" aria-labelledby="marketing-title">
+            <section class="card" id="options" data-step="2" aria-labelledby="options-title">
+              <h3 id="options-title">Compare Your Business Options</h3>
+              <p class="muted">Keep up to three scenarios. Select one to edit its budget, customer plan, and roadmap in the other steps.</p>
+              <div class="fields" id="scenario-fields"></div>
+              <div class="actions">
+                <button type="button" id="add-scenario">New blank option</button>
+                <button type="button" id="duplicate-scenario" class="secondary">Duplicate current option</button>
+                <button type="button" id="delete-scenario" class="secondary">Remove current option</button>
+              </div>
+              <p id="scenario-status" role="status" class="help"></p>
+              <div id="scenario-comparison"></div>
+            </section>
+            <section class="card" id="marketing" data-step="3" aria-labelledby="marketing-title">
               <h3 id="marketing-title">First Customer Marketing Planner</h3>
               <p class="muted">These ideas and allocations follow predefined planning rules. They are suggestions based on your inputs, with no live AI or verified market forecasts.</p>
               <div class="fields" id="marketing-fields"></div>
               <p id="marketing-context" class="notice"></p>
+              <h4>First 100 Customers Planner</h4>
+              <p class="muted help">Estimate how many people you need to reach and how much you can spend per new customer. These are planning targets based on your assumptions.</p>
+              <div id="goal-fields" class="fields"></div>
+              <div id="goal-results"></div>
+              <details class="guide">
+                <summary>Record actual marketing results</summary>
+                <p class="muted help">Use spending and new-customer counts from the same campaign and time period.</p>
+                <div id="actual-fields" class="fields"></div>
+                <div id="actual-results"></div>
+              </details>
               <ol id="recommendations" class="recommendations"></ol>
               <h4>Allocate your marketing budget</h4>
               <p class="muted help">Give higher weights to your priorities. Applying the weights rounds the shares to whole percentages that add up to 100%.</p>
@@ -129,15 +181,17 @@
                 <button type="button" id="use-suggested" class="secondary">Use suggested allocation</button>
               </div>
               <p class="help" id="allocation-status" role="status"></p>
+              <h4>Weekly customer acquisition plan</h4>
+              <ol id="customer-weeks" class="recommendations"></ol>
             </section>
-            <section class="card" id="roadmap" aria-labelledby="roadmap-title">
+            <section class="card" id="roadmap" data-step="4" aria-labelledby="roadmap-title">
               <h3 id="roadmap-title">30-Day Launch Roadmap</h3>
               <p class="muted">Check off tasks as you work toward opening day.</p>
               <label class="progress-label" for="launch-progress" id="progress-label">0% complete</label>
               <progress id="launch-progress" max="100" value="0">0%</progress>
               <div id="weeks" class="weeks"></div>
             </section>
-            <section class="card" id="summary" aria-labelledby="summary-title">
+            <section class="card" id="summary" data-step="5" aria-labelledby="summary-title">
               <h3 id="summary-title">Business Plan Summary</h3>
               <div id="plan-summary"></div>
               <div class="actions print-hide">
@@ -148,6 +202,10 @@
               </div>
               <p id="action-status" role="status" class="help print-hide"></p>
             </section>
+            <nav class="step-controls" aria-label="Previous and next planning steps">
+              <button type="button" id="step-back" class="secondary">← Back</button>
+              <button type="button" id="step-next">Next →</button>
+            </nav>
           </div>
         </div>
         <p class="disclaimer">FirstBloom is an educational planning tool. Financial estimates depend on your inputs and assumptions. Marketing suggestions do not guarantee customer acquisition or business success. Enter planning details only and keep sensitive information out of the tool.</p>
