@@ -52,6 +52,10 @@ Quynh Le personally tested FirstBloom and rated her overall experience 7/10. She
 - The full example showed 15 of 15 completed (100%) with no unresolved expenses, and the required capital stayed at $65,100. Partial figures stayed labeled and the incomplete CSV left required capital blank.
 - The existing Chrome regression suite passed for budget and marketing synchronization, break-even, scenarios, saved data, CSV and PDF, and five viewport widths. The run reported zero JavaScript console errors.
 
+## Final visual polish
+
+This pass refined the presentation. In Chrome, both hero photographs loaded, and the desktop and mobile screenshots showed the layered composition. The page had no horizontal overflow at 320, 390, 768, 900, or 1,440 pixels. The existing regression suite passed for planner navigation, financial forms and charts, budget completeness, scenario persistence, CSV, and PDF. Chrome reported zero JavaScript console errors.
+
 ## Future testing with other users
 
 - [ ] Recruit prospective first-time entrepreneurs and explain the test session and how you will use their feedback.

@@ -7,7 +7,7 @@
   <meta name="description" content="Plan startup costs, break-even sales, and your first customer campaign with FirstBloom.">
   <title>FirstBloom — Small Business Launch Planner</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23344d3b'/%3E%3Cpath d='M16 8v16M8 16h16m-14-6 12 12m0-12L10 22' stroke='%23fffefa' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./style.css?v=5">
+  <link rel="stylesheet" href="./style.css?v=6">
   <script src="./script.js?v=5" defer></script>
 </head>
 <body id="top">
@@ -36,8 +36,11 @@
             <button class="secondary" id="example" type="button">Load example data</button>
           </div>
         </div>
-        <div class="hero-image">
-          <img src="./coffee-and-flowers.jpg" alt="A latte, an open notebook, and a bouquet of flowers on a sunlit worktable">
+        <div class="hero-visual">
+          <div class="hero-image">
+            <img src="./coffee-and-flowers.jpg" alt="A latte, an open notebook, and a bouquet of flowers on a sunlit worktable" width="1400" height="933">
+          </div>
+          <img class="hero-detail" src="./florist-detail.jpg" alt="Hands tying a ribbon around a small bouquet" width="480" height="600">
         </div>
       </div>
       <div class="reflection">
@@ -59,7 +62,10 @@
             <p>I believe that starting a business should not be limited to people who already have extensive knowledge, experience, or financial resources. FirstBloom is designed to help more people take their first step toward entrepreneurship.</p>
           </div>
           <section class="mission" aria-labelledby="mission-title">
-            <h3 id="mission-title">Every great business starts with a small idea.</h3>
+            <div>
+              <span class="botanical" aria-hidden="true"><i></i></span>
+              <h3 id="mission-title">Every great business starts with a small idea.</h3>
+            </div>
             <div>
               <p>We believe entrepreneurship should be accessible to everyone. Technology can simplify the complicated parts of starting a business, giving people more freedom to create, connect, and bring their ideas to life.</p>
               <p class="mission-tagline">Plan with confidence. Create with purpose. Grow with people.</p>
@@ -107,6 +113,7 @@
             </section>
             <section class="card" id="budget" data-step="1" aria-labelledby="budget-title">
               <h3 id="budget-title">Startup Budget Planner</h3>
+              <p class="section-note">Build confidence before you invest.</p>
               <p class="muted">Enter the amounts you know. Leave unknown costs blank and use zero for costs that don’t apply.</p>
               <div id="budget-results">
                 <div id="budget-totals"></div>
