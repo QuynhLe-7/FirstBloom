@@ -45,6 +45,13 @@ Quynh Le personally tested FirstBloom and rated her overall experience 7/10. She
 | Export | The incomplete CSV kept required startup capital blank and included the separate $1,700 partial subtotal. Verified that the complete CSV still included budget balance and actual CPA, and that Chrome could generate the summary as a PDF. |
 | Existing flows | Rechecked the complete $65,100 example; validation, marketing synchronization, scenario persistence, break-even, acquisition, and saved-data migration; and five viewport widths from 320 px to 1,440 px. The run reported zero JavaScript console errors. |
 
+## Budget completeness regression checks
+
+- An empty plan showed 0 of 15 completed, 15 unresolved, and 0%. **Still to confirm** started collapsed and listed all 15 expense names when opened.
+- Entering an explicit zero removed Security deposit from the list and showed 1 of 15 completed (7%). Replacing it with a negative amount or a fractional cent returned the field to the unresolved list. Entering two valid costs showed 2 of 15 completed (13%).
+- The full example showed 15 of 15 completed (100%) with no unresolved expenses, and the required capital stayed at $65,100. Partial figures stayed labeled and the incomplete CSV left required capital blank.
+- The existing Chrome regression suite passed for budget and marketing synchronization, break-even, scenarios, saved data, CSV and PDF, and five viewport widths. The run reported zero JavaScript console errors.
+
 ## Future testing with other users
 
 - [ ] Recruit prospective first-time entrepreneurs and explain the test session and how you will use their feedback.

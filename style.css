@@ -116,6 +116,10 @@ fieldset .field + .field { margin-top: .6rem; }
 .primary-metrics { background: var(--tint); padding: clamp(.85rem, 3vw, 1.4rem); border-radius: 8px; }
 .primary-metrics div { border: 0; padding-block: .2rem; }
 .primary-metrics dd { color: var(--forest); font-size: clamp(1.4rem, 3.2vw, 2.25rem); }
+.budget-coverage { font-size: .88rem; }
+.budget-coverage strong { color: var(--forest); margin-right: .35rem; }
+.budget-coverage summary { color: var(--forest); font-weight: 650; cursor: pointer; padding-block: .45rem; }
+.budget-coverage ul { margin: .25rem 0 .65rem; padding-left: 1.25rem; }
 .chart-box { padding-block: .6rem; margin-top: 1.05rem; }
 .segmented { display: flex; flex-wrap: wrap; gap: .4rem; margin: .7rem 0; }
 .segmented button { background: white; color: var(--forest); border-color: #aab5a7; padding: .4rem .65rem; }

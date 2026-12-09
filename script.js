@@ -404,14 +404,29 @@ function calculateBudget(read, months) {
     balance, months, rate, knownReserve, knownContingency, knownCapital, missing };
 }
 
-function budgetCompletion(data) {
+function budgetCompletion(data, includeCostCount = true) {
   if (data.total !== null) return "";
   const gaps = [];
-  if (data.missing) gaps.push(data.missing + (data.missing === 1 ? " cost is" : " costs are") + " blank or invalid");
+  if (includeCostCount && data.missing) gaps.push(data.missing + (data.missing === 1 ? " cost is" : " costs are") + " blank or invalid");
   if (data.rate === null) gaps.push("contingency is blank or invalid");
   const progress = data.knownCapital === null ? "Enter a cost to start your estimate." :
-    "This is a partial estimate. A funding balance appears after all costs and contingency are entered.";
-  return gaps.join(" and ").replace(/^./, first => first.toUpperCase()) + ". " + progress;
+    "This is a partial estimate. Enter all costs, contingency, and your available budget to see a funding balance.";
+  return gaps.length ? gaps.join(" and ").replace(/^./, first => first.toUpperCase()) + ". " + progress : progress;
+}
+
+function renderBudgetCoverage(startup, monthly) {
+  const expenses = [...startup.rows, ...monthly.rows];
+  const unresolved = expenses.filter(([, amount]) => amount === null);
+  const completed = expenses.length - unresolved.length;
+  const percent = Math.round(100 * completed / expenses.length);
+  const description = completed + " of " + expenses.length + " completed · " + unresolved.length +
+    " unresolved · " + percent + "%";
+  const count = $("budget-coverage-count");
+  if (count.textContent !== description) count.textContent = description;
+  const target = $("budget-unresolved");
+  const content = unresolved.length ? node("ul") : node("p", "All expense inputs have a valid amount.", "muted");
+  unresolved.forEach(([label]) => content.append(node("li", label)));
+  target.replaceChildren(content);
 }
 
 function budget() {
@@ -422,8 +437,9 @@ function budget() {
   $("budget-detail").replaceChildren(metrics(detailRows));
   $("startup-count").textContent = startup.enteredCount + " of " + startup.rows.length + " entered";
   $("monthly-count").textContent = monthly.enteredCount + " of " + monthly.rows.length + " entered";
+  renderBudgetCoverage(startup, monthly);
   result.replaceChildren();
-  const incomplete = budgetCompletion(data);
+  const incomplete = budgetCompletion(data, false);
   if (incomplete) result.append(node("p", incomplete, "muted help"));
   if (total !== null && available === null) result.append(node("p", "Enter an available budget to see your funding balance.", "muted help"));
   if (balance < 0) result.append(notice("Your estimate exceeds available funds by " + usd(-balance) + ". Review the largest expenses or identify additional funding.", true));
