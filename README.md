@@ -2,7 +2,7 @@
 
 **From Your First Idea to Your First Customer.**
 
-Gonzaga University · BMIS 235 · Fall 2026
+Created by Quynh Le · Gonzaga University · BMIS 235 · Fall 2026
 
 FirstBloom helps first-time entrepreneurs organize startup expenses, find a break-even customer target, and plan a launch campaign. It addresses the practical gap between having a business idea and knowing how much cash and customer traffic that idea would require. The planner is geared toward coffee shops, flower shops, and combined shops, and also supports other business types.
 
@@ -25,9 +25,9 @@ Open `index.html` in a current browser or serve the repository with a local stat
 - **Marketing allocation** converts suggested or custom weights to whole percentages. After rounding down, any leftover percentage points go to the largest fractional remainders, with channel order breaking ties. The same method distributes any leftover cents, so amounts sum to the entered budget.
 - **Launch progress** is checked tasks divided by 16, displayed as a rounded percentage.
 
-## Add your own writing
+## Edit the project reflection
 
-In `index.html`, replace the three bracketed placeholder paragraphs inside `id="problem"`. Complete the three paragraphs inside `id="evaluation"` after observing real users. Replace `[YOUR FULL NAME]` in the footer. Keep the assignment sections in their existing order.
+The three response paragraphs inside `id="evaluation"` in `index.html` are ready for real-user findings. After testing, edit those paragraphs and the pending status while keeping the three questions and the current assignment section order.
 
 ## Deploy to GitHub Pages
 
