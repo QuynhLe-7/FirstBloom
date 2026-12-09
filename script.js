@@ -14,9 +14,10 @@ const purposes = ["Meaningful human connections", "Community engagement", "Creat
   "Convenience", "Sustainability", "Personal expression", "Other"];
 const profileFields = [
   ["name", "Business name", "text"], ["type", "Business type", types],
-  ["location", "Business location", "text"], ["available", "Available startup budget (USD)", "money"],
-  ["target", "Target customer group", "text"],
-  ["model", "Business model", ["Pop-up Shop", "Online Store", "Small Physical Store", "Large Physical Store", "Physical Store", "Hybrid"]],
+  ["model", "Business model", ["Pop-up Shop", "Online Store", "Small Physical Store", "Large Physical Store", "Physical Store", "Hybrid"]]
+];
+const profileExtraFields = [
+  ["location", "Business location", "text"], ["target", "Target customer group", "text"],
   ["opening", "Expected opening date", "date"]
 ];
 const startupFields = [
@@ -38,6 +39,8 @@ const breakFields = [
 ];
 const sections = {
   "profile-fields": profileFields,
+  "profile-extra-fields": profileExtraFields,
+  "available-fields": [["available", "Available startup budget (USD)", "money"]],
   "purpose-fields": [["purpose", "Purpose theme (optional)", purposes], ["purposeNote", "Describe your purpose (optional)", "long-text"]],
   "startup-fields": startupFields,
   "monthly-fields": monthlyFields,
@@ -203,10 +206,12 @@ function addField(id, title, kind, parent) {
     wrapper.append(hint);
   }
   if (expenseGuides[id]) {
-    const guide = node("p", expenseGuides[id], "field-guide");
+    const guide = node("details", undefined, "field-guide");
     guide.id = id + "-guide";
     guide.dataset.beginner = "";
-    input.setAttribute("aria-describedby", guide.id);
+    const toggle = node("summary", "How to estimate this cost");
+    toggle.setAttribute("aria-label", "How to estimate " + title.toLowerCase());
+    guide.append(toggle, node("p", expenseGuides[id]));
     wrapper.append(guide);
   }
   parent.append(wrapper);
@@ -347,11 +352,13 @@ function scenarioReader(fields) {
 
 function costGroup(fields, read) {
   const rows = fields.map(([id, label]) => [label, read(id, 100)]);
-  return { rows, sum: rows.some(([, value]) => value === null) ? null : rows.reduce((sum, [, value]) => sum + value, 0) };
+  const entered = rows.filter(([, value]) => value !== null);
+  const known = entered.length ? entered.reduce((sum, [, value]) => sum + value, 0) : null;
+  return { rows, known, enteredCount: entered.length, sum: entered.length === rows.length ? known : null };
 }
 
-function metrics(rows) {
-  const list = node("dl", undefined, "metrics");
+function metrics(rows, primary = false) {
+  const list = node("dl", undefined, primary ? "metrics primary-metrics" : "metrics");
   rows.forEach(([label, value]) => {
     const pair = node("div");
     pair.append(node("dt", label), node("dd", value));
@@ -372,25 +379,53 @@ function calculateBudget(read, months) {
   const reserve = monthly.sum === null ? null : monthly.sum * months;
   const contingency = startup.sum === null || rate === null ? null : Math.round(startup.sum * rate / 10000);
   const total = [startup.sum, reserve, contingency].some(value => value === null) ? null : startup.sum + reserve + contingency;
+  const knownReserve = monthly.known === null ? null : monthly.known * months;
+  const knownContingency = startup.known === null || rate === null ? null : Math.round(startup.known * rate / 10000);
+  const knownParts = [startup.known, knownReserve, knownContingency].filter(value => value !== null);
+  const knownCapital = knownParts.length ? knownParts.reduce((sum, value) => sum + value, 0) : null;
+  const missing = startup.rows.length + monthly.rows.length - startup.enteredCount - monthly.enteredCount;
   const balance = available === null || total === null ? null : available - total;
   const balanceLabel = balance < 0 ? "Funding shortfall" : "Remaining budget";
   const used = available > 0 && total !== null ? (100 * total / available).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "%" : "—";
 
-  const rows = [
-    ["Total required startup capital", usd(total)], ["One-time startup costs", usd(startup.sum)],
-    ["Monthly operating expenses", usd(monthly.sum)], ["Operating reserve", usd(reserve)],
-    ["Contingency fund", usd(contingency)], [balanceLabel, usd(balance === null ? null : Math.abs(balance))],
+  const primaryRows = [
+    [total === null ? "Capital subtotal from entered costs" : "Total required startup capital", usd(total ?? knownCapital)],
+    ["Available startup budget", usd(available)]
+  ];
+  if (balance !== null) primaryRows.push([balanceLabel, usd(Math.abs(balance))]);
+  const detailRows = [
+    [startup.sum === null ? "One-time costs entered" : "One-time startup costs", usd(startup.known)],
+    [monthly.sum === null ? "Monthly costs entered" : "Monthly operating expenses", usd(monthly.known)],
+    [reserve === null ? "Reserve on entered monthly costs" : "Operating reserve", usd(knownReserve)],
+    [contingency === null ? "Contingency on entered one-time costs" : "Contingency fund", usd(knownContingency)],
     ["Budget used", used]
   ];
-  return { rows, startup, monthly, reserve, contingency, total, available, balance, months, rate };
+  return { primaryRows, detailRows, startup, monthly, reserve, contingency, total, available,
+    balance, months, rate, knownReserve, knownContingency, knownCapital, missing };
+}
+
+function budgetCompletion(data) {
+  if (data.total !== null) return "";
+  const gaps = [];
+  if (data.missing) gaps.push(data.missing + (data.missing === 1 ? " cost is" : " costs are") + " blank or invalid");
+  if (data.rate === null) gaps.push("contingency is blank or invalid");
+  const progress = data.knownCapital === null ? "Enter a cost to start your estimate." :
+    "This is a partial estimate. A funding balance appears after all costs and contingency are entered.";
+  return gaps.join(" and ").replace(/^./, first => first.toUpperCase()) + ". " + progress;
 }
 
 function budget() {
   const data = calculateBudget(number, Number($("months").value));
-  const { rows, total, available, balance, rate } = data;
-  const result = $("budget-results");
-  result.replaceChildren(metrics(rows));
-  if (total === null || available === null) result.append(notice("Complete the budget, cost, and contingency fields with valid nonnegative values. Enter 0 for costs that don’t apply.", true));
+  const { primaryRows, detailRows, total, available, balance, rate, startup, monthly } = data;
+  const result = $("budget-notes");
+  $("budget-totals").replaceChildren(metrics(primaryRows, true));
+  $("budget-detail").replaceChildren(metrics(detailRows));
+  $("startup-count").textContent = startup.enteredCount + " of " + startup.rows.length + " entered";
+  $("monthly-count").textContent = monthly.enteredCount + " of " + monthly.rows.length + " entered";
+  result.replaceChildren();
+  const incomplete = budgetCompletion(data);
+  if (incomplete) result.append(node("p", incomplete, "muted help"));
+  if (total !== null && available === null) result.append(node("p", "Enter an available budget to see your funding balance.", "muted help"));
   if (balance < 0) result.append(notice("Your estimate exceeds available funds by " + usd(-balance) + ". Review the largest expenses or identify additional funding.", true));
   if (available === 0) result.append(notice("Budget used requires an available budget above $0."));
   if (total === 0) result.append(notice("Your estimate is $0. Check whether any opening or operating expenses are missing.", true));
@@ -400,25 +435,27 @@ function budget() {
 
 function drawExpenses(data) {
   const rows = {
-    capital: [["One-time costs", data.startup.sum], ["Operating reserve", data.reserve], ["Contingency", data.contingency]],
+    capital: [["One-time costs", data.startup.known], ["Operating reserve", data.knownReserve], ["Contingency", data.knownContingency]],
     startup: data.startup.rows,
     monthly: data.monthly.rows
   }[chartMode];
   document.querySelectorAll("[data-chart]").forEach(button => {
     button.setAttribute("aria-pressed", String(button.dataset.chart === chartMode));
   });
-  const sum = rows.reduce((total, [, amount]) => total + (amount ?? 0), 0);
+  const knownRows = rows.filter(([, amount]) => amount !== null);
+  const sum = knownRows.reduce((total, [, amount]) => total + amount, 0);
   const target = $("expense-chart");
-  if (rows.some(([, amount]) => amount === null)) {
-    target.replaceChildren(node("p", "Complete the fields for this view to see the breakdown.", "muted"));
+  if (!knownRows.length) {
+    target.replaceChildren(node("p", "Enter a cost to see the breakdown.", "muted"));
     return;
   }
+  const partial = chartMode === "capital" ? data.total === null : knownRows.length !== rows.length;
   if (sum === 0) {
-    target.replaceChildren(node("p", "There are no expenses in this view.", "muted"));
+    target.replaceChildren(node("p", partial ? "Entered costs total $0. Some values are still unknown." : "There are no expenses in this view.", "muted"));
     return;
   }
   const list = node("ul", undefined, "chart-rows");
-  rows.forEach(([label, amount]) => {
+  knownRows.forEach(([label, amount]) => {
     const row = node("li", undefined, "chart-row");
     const part = 100 * amount / sum;
     const track = node("div", undefined, "track");
@@ -430,6 +467,7 @@ function drawExpenses(data) {
     list.append(row);
   });
   target.replaceChildren(list);
+  if (partial) target.prepend(node("p", "Breakdown of entered costs only.", "muted help"));
 }
 
 function calculateBreakEven(read) {
@@ -624,11 +662,14 @@ function renderScenarios(activeBudget, activeBreak) {
     heading.scope = "col";
     return heading;
   }));
+  const estimate = (total, known) => total === null && known !== null ? usd(known) + " (partial)" : usd(total);
   const tableRows = [
     ["Cost source", x => x.illustrative ? "Includes illustrative assumptions" : "Your entries"],
-    ["One-time costs", x => usd(x.budget.startup.sum)], ["Monthly operating expenses", x => usd(x.budget.monthly.sum)],
-    ["Operating reserve", x => usd(x.budget.reserve)], ["Contingency fund", x => usd(x.budget.contingency)],
-    ["Total required capital", x => usd(x.budget.total)], ["Available budget", x => usd(x.budget.available)],
+    ["One-time costs", x => estimate(x.budget.startup.sum, x.budget.startup.known)],
+    ["Monthly operating expenses", x => estimate(x.budget.monthly.sum, x.budget.monthly.known)],
+    ["Operating reserve", x => estimate(x.budget.reserve, x.budget.knownReserve)],
+    ["Contingency fund", x => estimate(x.budget.contingency, x.budget.knownContingency)],
+    ["Startup capital", x => estimate(x.budget.total, x.budget.knownCapital)], ["Available budget", x => usd(x.budget.available)],
     ["Remaining budget or shortfall", x => x.budget.balance === null ? "—" :
       usd(Math.abs(x.budget.balance)) + (x.budget.balance < 0 ? " shortfall" : " remaining")],
     ["Monthly break-even customers", x => formatCount(x.breakEven.monthly)]
@@ -646,24 +687,24 @@ function renderScenarios(activeBudget, activeBreak) {
   scroll.setAttribute("aria-label", "Scrollable business options comparison");
   scroll.append(table);
   const chart = node("div", undefined, "chart-box");
-  chart.append(node("h4", "Total startup capital by option"));
-  const max = Math.max(...comparisons.map(x => x.budget.total ?? 0), 1);
+  chart.append(node("h4", "Startup capital by option"));
+  const max = Math.max(...comparisons.map(x => x.budget.knownCapital ?? 0), 1);
   const bars = node("ul", undefined, "chart-rows");
-  comparisons.forEach(({ budget: { total } }, i) => {
+  comparisons.forEach(({ budget: { total, knownCapital } }, i) => {
     const row = node("li", undefined, "chart-row");
-    row.append(node("span", scenarios[i].name), node("strong", total === null ? "Estimate incomplete" : usd(total)));
-    if (total !== null) {
+    row.append(node("span", scenarios[i].name), node("strong", knownCapital === null ? "Estimate incomplete" : estimate(total, knownCapital)));
+    if (knownCapital !== null) {
       const track = node("div", undefined, "track");
       track.setAttribute("aria-hidden", "true");
       const bar = node("span");
-      bar.style.width = (100 * total / max) + "%";
+      bar.style.width = (100 * knownCapital / max) + "%";
       track.append(bar);
       row.append(track);
     }
     bars.append(row);
   });
   chart.append(bars);
-  $("scenario-comparison").replaceChildren(scroll, chart, node("p", "A dash means more information is needed or break-even is unavailable.", "muted help"));
+  $("scenario-comparison").replaceChildren(scroll, chart, node("p", "Partial totals include entered costs only. A dash means the result is unavailable.", "muted help"));
 }
 
 function validateOpeningDate(value) {
@@ -692,23 +733,31 @@ function summary(fields, finances, breakData, campaign, launch) {
   acquisition.plan.forEach(item => weekly.append(node("li", item)));
   campaign.recommendations.forEach(tip => strategy.append(node("li", tip)));
   channels.forEach((channel, i) => allocation.append(node("li", channel + " · " + campaign.percentages[i] + "% · " + usd(campaign.amounts[i]))));
+  const openSections = new Set([...target.querySelectorAll("details[open] > summary")].map(heading => heading.textContent));
+  function detail(heading, ...content) {
+    const group = node("details", undefined, "disclosure");
+    group.open = openSections.has(heading);
+    group.append(node("summary", heading), ...content);
+    return group;
+  }
+  const incomplete = budgetCompletion(finances);
   target.replaceChildren(
     node("p", profile, "lede"),
     node("p", "Selected business option: " + scenarios[activeScenario].name, "help"),
     ...(fields.purpose || fields.purposeNote.trim() ? [node("p", "Business purpose: " + [fields.purpose, fields.purposeNote.trim()].filter(Boolean).join(" · "), "help")] : []),
     ...(isExample ? [notice("This scenario started with illustrative assumptions. Replace sample costs with quotes before using it to make decisions.")] : []),
-    node("p", "Planning inputs reflect your entries and assumptions. Totals, break-even, CPA and reach are calculated. Actual performance appears only when you record it.", "muted help"),
     node("h4", "Finances"),
-    metrics([["Available startup budget", usd(finances.available)], ...finances.rows]),
-    node("h4", "Break-even estimates"), metrics(breakData.rows),
-    ...(breakData.margin !== null && breakData.margin <= 0 ? [node("p", "Break-even is unavailable at this contribution margin.")] : []),
-    node("h4", "Recommended marketing strategy"), node("p", campaign.context, "muted"), strategy,
-    node("h4", "Marketing budget allocation"), allocation,
-    node("h4", "Customer acquisition targets"), metrics(acquisition.goals), weekly,
+    metrics(finances.primaryRows, true),
+    ...(incomplete ? [node("p", incomplete, "muted help")] : []),
+    detail("Budget breakdown and break-even", metrics(finances.detailRows), node("h4", "Break-even estimates"),
+      metrics(breakData.rows), ...(breakData.margin !== null && breakData.margin <= 0
+        ? [node("p", "Break-even is unavailable at this contribution margin.")] : [])),
+    node("h4", "Customer acquisition targets"), metrics(acquisition.goals),
+    detail("Marketing strategy, allocation, and weekly plan", node("p", campaign.context, "muted"), strategy,
+      node("h4", "Marketing budget allocation"), allocation, node("h4", "Weekly customer plan"), weekly),
     ...(acquisition.spend !== null || acquisition.actualCustomers !== null
       ? [node("h4", "Recorded marketing performance"), metrics(acquisition.actuals), ...(acquisition.comparison ? [node("p", acquisition.comparison)] : [])] : []),
-    node("h4", "30-day launch roadmap"), node("p", launch),
-    ...roadmapSummary()
+    detail("30-day launch roadmap", node("p", launch), ...roadmapSummary())
   );
 }
 
@@ -760,6 +809,12 @@ function downloadCsv() {
     ["Daily break-even customers", e.daily, "customers"], ["Monthly break-even revenue", csvMoney(e.breakRevenue), "USD"],
     ["Launch marketing budget", csvMoney(m.budget), "USD"]
   ];
+  if (b.total === null) rows.push(
+    ["Budget estimate status", "Partial", ""], ["Costs blank or invalid", b.missing, "items"],
+    ["One-time costs entered", csvMoney(b.startup.known), "USD"], ["Monthly costs entered", csvMoney(b.monthly.known), "USD"],
+    ["Reserve on entered costs", csvMoney(b.knownReserve), "USD"], ["Contingency on entered costs", csvMoney(b.knownContingency), "USD"],
+    ["Capital subtotal from entered costs", csvMoney(b.knownCapital), "USD"]
+  );
   channels.forEach((channel, i) => {
     rows.push([channel, m.percentages[i], "%"], [channel, csvMoney(m.amounts[i]), "USD"]);
   });
@@ -851,6 +906,15 @@ $("save").addEventListener("click", () => {
 });
 $("csv").addEventListener("click", downloadCsv);
 $("print").addEventListener("click", () => window.print());
+let openedForPrint = [];
+window.addEventListener("beforeprint", () => {
+  openedForPrint = [...$("plan-summary").querySelectorAll("details:not([open])")];
+  openedForPrint.forEach(group => { group.open = true; });
+});
+window.addEventListener("afterprint", () => {
+  openedForPrint.forEach(group => { group.open = false; });
+  openedForPrint = [];
+});
 
 const modelBudget = {
   "Pop-up Shop": [0.3, 0.25, 0.35, 0.4],
@@ -932,6 +996,7 @@ $("delete-scenario").addEventListener("click", () => {
   scenarioName.focus();
 });
 
+let disclosureMode;
 function updateNavigation() {
   const hash = window.location.hash;
   const step = stepIds.indexOf(hash.slice(1));
@@ -939,6 +1004,13 @@ function updateNavigation() {
   if (hash === "#break-even") currentStep = 1;
   if (hash === "#example-banner") currentStep = 0;
   const beginner = planningMode === "beginner";
+  if (disclosureMode !== planningMode) {
+    document.querySelectorAll("[data-expand-custom]").forEach(group => {
+      group.open = !beginner || group.id === "startup-costs";
+    });
+    disclosureMode = planningMode;
+  }
+  if (hash === "#break-even") $("break-details").open = true;
   document.querySelectorAll("[data-step]").forEach(panel => {
     panel.hidden = beginner && Number(panel.dataset.step) !== currentStep;
   });

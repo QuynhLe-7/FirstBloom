@@ -7,8 +7,8 @@
   <meta name="description" content="Plan startup costs, break-even sales, and your first customer campaign with FirstBloom.">
   <title>FirstBloom — Small Business Launch Planner</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23344d3b'/%3E%3Cpath d='M16 8v16M8 16h16m-14-6 12 12m0-12L10 22' stroke='%23fffefa' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./style.css?v=3">
-  <script src="./script.js?v=3" defer></script>
+  <link rel="stylesheet" href="./style.css?v=4">
+  <script src="./script.js?v=4" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#problem">Skip to content</a>
@@ -95,46 +95,70 @@
             <p id="example-banner" class="notice" hidden>This scenario started with illustrative assumptions, not verified market prices. Replace sample amounts with your estimates. <button id="clear-example" type="button" class="text-button">Clear example</button></p>
             <section class="card" id="profile" data-step="0" aria-labelledby="profile-title">
               <h3 id="profile-title">Business Profile</h3>
-              <p class="muted">Start with the basics. Your choices shape the marketing plan.</p>
+              <p class="muted">Describe the business you want to start.</p>
               <div class="fields" id="profile-fields"></div>
-              <div class="purpose">
+              <details class="disclosure" data-expand-custom>
+                <summary>More business details <span>Optional</span></summary>
+                <div class="fields" id="profile-extra-fields"></div>
                 <h4>Business Purpose</h4>
                 <p class="muted">What do you want your business to bring to people's lives?</p>
                 <div class="fields" id="purpose-fields"></div>
-              </div>
+              </details>
             </section>
             <section class="card" id="budget" data-step="1" aria-labelledby="budget-title">
               <h3 id="budget-title">Startup Budget Planner</h3>
-              <p class="muted">Enter each cost in USD. Use 0 for expenses that don’t apply. Any loaded sample figures are illustrative assumptions.</p>
-              <p class="muted help">The opening marketing campaign shares its amount with Your First Customers. Recurring monthly marketing belongs under operating expenses.</p>
-              <div class="notice" data-beginner>
-                <strong>Get your first estimates</strong>
-                <p class="help">Choose a business type and model in Your Business Idea. Use the example to see how the budget works, then replace amounts with quotes. Leave unknown costs blank.</p>
+              <p class="muted">Enter the amounts you know. Leave unknown costs blank and use zero for costs that don’t apply.</p>
+              <div id="budget-results">
+                <div id="budget-totals"></div>
+                <div id="budget-notes"></div>
+                <details class="disclosure" data-expand-custom>
+                  <summary>Review the calculation</summary>
+                  <div id="budget-detail"></div>
+                </details>
+              </div>
+              <div class="fields" id="available-fields"></div>
+              <div class="cost-sections">
+                <details class="disclosure" id="startup-costs" open data-expand-custom>
+                  <summary>One-time startup costs <span id="startup-count"></span></summary>
+                  <p class="muted help">The opening promotion is shared with Your First Customers.</p>
+                  <div id="startup-fields" class="fields"></div>
+                </details>
+                <details class="disclosure" id="monthly-costs" data-expand-custom>
+                  <summary>Monthly operating expenses <span id="monthly-count"></span></summary>
+                  <p class="muted help">Include marketing you pay for every month here.</p>
+                  <div id="monthly-fields" class="fields"></div>
+                </details>
+              </div>
+              <details class="disclosure" data-beginner>
+                <summary>Get help estimating costs</summary>
+                <p class="help">Ask suppliers for quotes, compare local rents and equipment prices, and estimate staffing from paid hours. Choose a type and model in Your Business Idea to load sample costs.</p>
                 <button id="load-budget-example" type="button" class="secondary">Load illustrative budget for this model</button>
                 <p id="preset-status" class="help" role="status"></p>
-              </div>
-              <div class="split">
-                <fieldset><legend>One-time startup costs</legend><div id="startup-fields"></div></fieldset>
-                <fieldset><legend>Monthly operating expenses</legend><div id="monthly-fields"></div></fieldset>
-              </div>
-              <div class="fields" id="reserve-fields"></div>
-              <p class="muted help">Operating reserve is cash set aside to cover the first months of expenses. Three months is an illustrative starting assumption. Contingency covers unexpected one-time costs.</p>
-              <div id="budget-results"></div>
-              <div class="chart-box">
-                <h4>Where your startup capital goes</h4>
+              </details>
+              <details class="disclosure" data-expand-custom>
+                <summary>Cash reserve and contingency</summary>
+                <p class="muted help">A reserve covers the first months of expenses. Contingency sets aside extra cash for surprise opening costs.</p>
+                <div class="fields" id="reserve-fields"></div>
+              </details>
+              <details class="disclosure" data-expand-custom>
+                <summary>Where your startup capital goes</summary>
                 <div class="segmented" role="group" aria-label="Expense breakdown view">
                   <button type="button" data-chart="capital" aria-pressed="true">Total capital</button>
                   <button type="button" data-chart="startup" aria-pressed="false">One-time</button>
                   <button type="button" data-chart="monthly" aria-pressed="false">Monthly</button>
                 </div>
                 <div id="expense-chart"></div>
-              </div>
+              </details>
             </section>
             <section class="card" id="break-even" data-step="1" aria-labelledby="break-title">
               <h3 id="break-title">Break-Even Calculator</h3>
-              <p class="muted">Estimate how many customers you’ll need to cover your monthly costs.</p>
+              <details class="disclosure" id="break-details" data-expand-custom>
+              <summary>Estimate customers needed to cover costs</summary>
               <div class="fields" id="break-fields"></div>
-              <p class="muted help">Contribution margin is what’s left from each sale after its variable cost. Enter fixed expenses separately and exclude costs already counted per customer, such as ingredients or packaging.</p>
+              <details class="guide">
+                <summary>What counts as fixed or variable?</summary>
+                <p class="muted help">Fixed costs are bills you pay regardless of sales. Variable costs rise with each purchase, such as ingredients and packaging. Contribution margin is what remains from a sale after those per-customer costs.</p>
+              </details>
               <details class="guide" id="fixed-transfer">
                 <summary>Copy fixed costs from the monthly budget</summary>
                 <p class="muted help">Select only commitments you expect to pay each month regardless of sales. If a bill mixes fixed and variable costs, enter its fixed portion directly in the break-even field.</p>
@@ -144,6 +168,7 @@
               </details>
               <div id="break-results"></div>
               <div class="chart-box" id="break-chart"></div>
+              </details>
             </section>
             <section class="card" id="options" data-step="2" aria-labelledby="options-title">
               <h3 id="options-title">Compare Your Business Options</h3>
@@ -159,11 +184,9 @@
             </section>
             <section class="card" id="marketing" data-step="3" aria-labelledby="marketing-title">
               <h3 id="marketing-title">First Customer Marketing Planner</h3>
-              <p class="muted">These ideas and allocations follow predefined planning rules. They are suggestions based on your inputs, with no live AI or verified market forecasts.</p>
+              <p class="muted">Set a customer goal and the budget you can spend to reach it.</p>
               <div class="fields" id="marketing-fields"></div>
-              <p id="marketing-context" class="notice"></p>
               <h4>First 100 Customers Planner</h4>
-              <p class="muted help">Estimate how many people you need to reach and how much you can spend per new customer. These are planning targets based on your assumptions.</p>
               <div id="goal-fields" class="fields"></div>
               <div id="goal-results"></div>
               <details class="guide">
@@ -172,8 +195,16 @@
                 <div id="actual-fields" class="fields"></div>
                 <div id="actual-results"></div>
               </details>
-              <ol id="recommendations" class="recommendations"></ol>
-              <h4>Allocate your marketing budget</h4>
+              <details class="disclosure" data-expand-custom>
+                <summary>Marketing ideas and weekly action plan</summary>
+                <p id="marketing-context" class="help muted"></p>
+                <p class="help muted">These suggestions follow planning rules and depend on your inputs.</p>
+                <ol id="recommendations" class="recommendations"></ol>
+                <h4>Weekly customer acquisition plan</h4>
+                <ol id="customer-weeks" class="recommendations"></ol>
+              </details>
+              <details class="disclosure" data-expand-custom>
+              <summary>Allocate your marketing budget</summary>
               <p class="muted help">Give higher weights to your priorities. Applying the weights rounds the shares to whole percentages that add up to 100%.</p>
               <div class="chart-box" id="allocation"></div>
               <div class="actions">
@@ -181,8 +212,7 @@
                 <button type="button" id="use-suggested" class="secondary">Use suggested allocation</button>
               </div>
               <p class="help" id="allocation-status" role="status"></p>
-              <h4>Weekly customer acquisition plan</h4>
-              <ol id="customer-weeks" class="recommendations"></ol>
+              </details>
             </section>
             <section class="card" id="roadmap" data-step="4" aria-labelledby="roadmap-title">
               <h3 id="roadmap-title">30-Day Launch Roadmap</h3>
@@ -215,12 +245,11 @@
     <section id="evaluation" class="shell evaluation" aria-labelledby="evaluation-title">
       <p class="kicker"><span></span> PROJECT REFLECTION</p>
       <h2 id="evaluation-title">Did It Work?</h2>
-      <p class="lede">Pending real-user testing.</p>
-      <!-- Replace only after you complete real-user testing. -->
+      <p class="lede">Student self-test · Overall experience 7/10</p>
       <div class="reflection">
-        <article><h3>How was it used, and by whom?</h3><p>Participant details and observations are pending.</p></article>
-        <article><h3>Did it fix the problem? How do you know?</h3><p>Evidence from users is pending.</p></article>
-        <article><h3>What did you change after testing?</h3><p>Changes based on testing are pending.</p></article>
+        <article><h3>How was it used, and by whom?</h3><p>Quynh Le personally tested FirstBloom and rated the overall experience 7/10. The testing duration was not recorded.</p></article>
+        <article><h3>Did it fix the problem? How do you know?</h3><p>The calculators were the most helpful part because they made the financial results easier to understand. The layout felt crowded, and there were too many inputs and information sections. Some terms were unfamiliar, and blank costs left estimates incomplete.</p></article>
+        <article><h3>What did you change after testing?</h3><p>The planner now gives key results more space, puts secondary controls and explanations behind expandable sections, and shows a clearly labeled subtotal when some costs are still unknown.</p></article>
       </div>
     </section>
   </main>

@@ -10,8 +10,8 @@ FirstBloom helps first-time entrepreneurs organize startup expenses, find a brea
 
 Open `index.html` in a current browser or serve the repository with a local static server. If Python is installed, run `python -m http.server 8000` from the repository and visit `http://localhost:8000`. Use the same URL on subsequent visits for consistent browser storage.
 
-1. **Your Business Idea.** Choose a business type, operating model, and optional purpose. Beginner Mode shows one step at a time and provides cost guidance. Custom Mode shows all steps and the same editable inputs.
-2. **Your Financial Readiness.** Load an illustrative budget for your chosen type and model, or enter your own costs in USD. Leave unknown costs blank and enter zero when a cost does not apply. To estimate break-even, enter revenue and variable cost per customer, monthly fixed expenses, and operating days. You can copy selected fixed commitments from the monthly budget. Recopy if the commitments change. Enter fixed portions manually when a bill mixes fixed and variable costs.
+1. **Your Business Idea.** Start with the name, type, and model. Location, target audience, opening date, and purpose are under **More business details**. Beginner Mode shows one step at a time. Custom Mode shows all steps and opens the detailed sections.
+2. **Your Financial Readiness.** Enter costs as you learn them. Leave unfamiliar amounts blank and enter zero when a cost does not apply. The planner shows a subtotal based on the amounts entered and displays a funding balance once there is enough information. Expand **Get help estimating costs** for quote guidance and illustrative budgets. Expand **Cash reserve and contingency** to change the assumptions. The break-even calculator still uses revenue and variable cost per customer, monthly fixed costs, and operating days. Copy only fixed commitments from the monthly budget and recopy if those estimates change.
 3. **Your Business Options.** Create or duplicate up to three independently saved options. Rename or select an option here, then edit it in the other steps. Compare capital requirements, funding gaps, and break-even side by side. Each option has its own profile, costs, customer plan, and checklist.
 4. **Your First Customers.** Set a launch budget, new-customer goal, and assumed conversion rate. The launch budget updates the same one-time line in the Startup Budget Planner. Recurring monthly marketing has its own expense. Use the suggested split or apply custom weights. Record spending and customer counts covering the same period to compare actual cost per acquisition (CPA) with your target.
 5. **Your Launch Roadmap.** Follow the four-week checklist and check off completed tasks as you go.
@@ -19,7 +19,7 @@ Open `index.html` in a current browser or serve the repository with a local stat
 
 ## Calculations
 
-- **One-time and monthly totals** are the sums of their respective expense groups. Required amounts stay blank while their inputs are incomplete or invalid.
+- **One-time and monthly totals** are the sums of their respective expense groups. An incomplete plan displays a **capital subtotal from entered costs**, including reserve and contingency on those costs where their inputs are available. Unknown and invalid costs stay outside that subtotal. **Total required startup capital**, funding balance, and percentage used appear only when the inputs for those results are complete. CSV keeps incomplete definitive results blank and includes separate partial estimates.
 - **Operating reserve** equals monthly operating expenses multiplied by reserve months. **Contingency** equals one-time expenses multiplied by the selected contingency rate. **Startup capital** adds one-time expenses, operating reserve, and contingency.
 - **Budget balance** is available budget minus required startup capital. A negative balance appears as a funding shortfall. **Budget used** is required capital divided by available budget, shown as a percentage when available budget is positive.
 - **Contribution margin** is average revenue minus variable cost per customer. With a positive margin, **monthly break-even customers** are fixed monthly expenses divided by contribution margin and rounded up. **Daily break-even customers** are the monthly target divided by operating days and rounded up. **Monthly break-even revenue** is the rounded monthly target times revenue per customer. The chart marks the mathematical crossing before rounding.
@@ -29,7 +29,7 @@ Open `index.html` in a current browser or serve the repository with a local stat
 
 ## Edit the project reflection
 
-The three response paragraphs inside `id="evaluation"` in `index.html` are ready for real-user findings. After testing, edit those paragraphs and the pending status while keeping the three questions and the current assignment section order.
+The three paragraphs inside `id="evaluation"` in `index.html` document Quynh Le’s 7/10 self-test, the issues she reported, and the Phase 3 changes. The duration was unrecorded. Add any further findings after observing other users, while keeping the three questions and the current assignment section order.
 
 ## Deploy to GitHub Pages
 

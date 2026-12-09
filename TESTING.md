@@ -34,7 +34,18 @@ Ran automated checks in Chrome using synthetic plans on the project subdirectory
 | Existing storage | Loaded a legacy plan and restored its name, date and checklist. Conflicting $800 startup and $600 marketing values reconciled to $800 with an on-page notice. |
 | Exports and layout | Verified the actual CPA and budget balance in the downloaded CSV. Verified print-button invocation and a printable PDF. Checked 320, 390, 768, 900 and 1,440 px for horizontal page overflow, with zero JavaScript console errors. |
 
-## Future real-user testing
+## Phase 3 student self-test and regression checks
+
+Quynh Le personally tested FirstBloom and rated her overall experience 7/10. She found the calculators most helpful because they clarified the financial results. She found the layout crowded, some inputs unfamiliar, and incomplete calculations frustrating when she did not know a cost. The duration was not recorded. The regression checks below used synthetic inputs.
+
+| Area | Observed result in Chrome |
+| --- | --- |
+| Beginner Mode | The first step showed the business basics with optional details collapsed. Financial Readiness opened with one-time costs visible and monthly costs and break-even collapsed. Custom Mode reopened the detailed planning controls. |
+| Partial estimates | Entering $1,000 of equipment showed a $1,000 subtotal. Adding $200 monthly rent produced $1,600 with the three-month reserve. Adding 10% contingency produced $1,700. The comparison chart and summary labeled the amount partial, and the funding balance remained unavailable. Reload preserved the entered amounts. |
+| Export | The incomplete CSV kept required startup capital blank and included the separate $1,700 partial subtotal. Verified that the complete CSV still included budget balance and actual CPA, and that Chrome could generate the summary as a PDF. |
+| Existing flows | Rechecked the complete $65,100 example; validation, marketing synchronization, scenario persistence, break-even, acquisition, and saved-data migration; and five viewport widths from 320 px to 1,440 px. The run reported zero JavaScript console errors. |
+
+## Future testing with other users
 
 - [ ] Recruit prospective first-time entrepreneurs and explain the test session and how you will use their feedback.
 - [ ] Give each participant a fictional shop scenario or ask them to use non-sensitive assumptions.
@@ -46,4 +57,4 @@ Ran automated checks in Chrome using synthetic plans on the project subdirectory
 - [ ] Revise the planner based on observed problems and repeat affected tasks.
 - [ ] Complete the homepage reflection using the actual observations, changes, and follow-up results.
 
-The technical checks above used synthetic scenarios. Real-user testing is pending.
+The student self-test is documented above. Testing with other users is pending.
